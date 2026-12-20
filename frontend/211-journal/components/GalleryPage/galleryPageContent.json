@@ -1,0 +1,24 @@
+{
+    "tr": {
+        "title": "Galeri",
+        "photos": "fotoğraf",
+        "close": "Kapat",
+        "back": "Albüme dön",
+        "previous": "Önceki fotoğraf",
+        "next": "Sonraki fotoğraf",
+        "taken": "Çekildi",
+        "added": "Eklendi",
+        "camera": "Kamera"
+    },
+    "en": {
+        "title": "Gallery",
+        "photos": "photos",
+        "close": "Close",
+        "back": "Back to album",
+        "previous": "Previous photo",
+        "next": "Next photo",
+        "taken": "Taken",
+        "added": "Added",
+        "camera": "Camera"
+    }
+}

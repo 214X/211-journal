@@ -1,0 +1,108 @@
+.album {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    max-width: 18.75rem;   /* never bigger than on a wide screen (~300px) */
+    --card-shadow: rgb(20 20 30 / 0.22);
+    --card-shadow-strong: rgb(20 20 30 / 0.38);
+}
+
+:global([data-theme="dark"]) .album {
+    --card-shadow: rgb(0 0 0 / 0.6);
+    --card-shadow-strong: rgb(0 0 0 / 0.8);
+}
+
+/* every card sits on top of the others */
+.stack {
+    position: relative;
+    aspect-ratio: 4 / 5;
+}
+
+.card {
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px var(--card-shadow), 0 24px 50px -20px var(--card-shadow);
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* same tilt and muting as the home page's PhotoDeck, so the two read as one style */
+.card[data-pos="0"] {
+    box-shadow: 0 2px 4px var(--card-shadow), 0 18px 40px -10px var(--card-shadow-strong);
+}
+.card[data-pos="1"] {
+    transform: rotate(3deg) translate(2.1%, 1.3%);
+    filter: saturate(0.75) brightness(0.92);
+}
+.card[data-pos="2"] {
+    transform: rotate(-4deg) translate(-1.8%, 2.1%);
+    filter: saturate(0.55) brightness(0.85);
+}
+
+/* hover: the pile loosens a little, a hint that it opens */
+.album:hover .card[data-pos="1"] { transform: rotate(5deg)  translate(3.3%, 1.7%); }
+.album:hover .card[data-pos="2"] { transform: rotate(-6deg) translate(-3%, 2.5%); }
+
+.meta {
+    /* the tilted cards poke out below the pile, so the gap grows with it */
+    margin-top: calc(6% + 1rem);
+}
+
+.title {
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    color: var(--foreground);
+}
+
+.details {
+    margin-top: 0.25rem;
+    font-size: var(--text-small);
+    color: var(--foreground-muted);
+}
+
+/* the title button; its ::after stretches over the whole album card */
+.open {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;   /* above the pile's cards */
+}
+
+.open:focus-visible {
+    outline: none;
+}
+
+.open:focus-visible::after {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 8px;
+    border-radius: 6px;
+}
+
+/* keyboard focus loosens the pile like hover does */
+.album:focus-within .card[data-pos="1"] { transform: rotate(5deg)  translate(3.3%, 1.7%); }
+.album:focus-within .card[data-pos="2"] { transform: rotate(-6deg) translate(-3%, 2.5%); }
+
+/* One pile per row (phones): a pile as wide as the row is too big, 70% of it is enough.
+   Judged by the list's width, not the screen's, so it matches the grid exactly:
+   the list fits two piles from 35rem up (2 × 16rem + the 3rem gap). */
+@container albums (max-width: 34.99rem) {
+    .album {
+        width: 70%;
+        margin-inline: auto;   /* the pile and its title move together, centered in the row */
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card {
+        transition: none;
+    }
+}
