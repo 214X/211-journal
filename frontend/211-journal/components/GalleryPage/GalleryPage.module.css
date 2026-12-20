@@ -1,0 +1,28 @@
+.galleryPageWrapper {
+    width: min(100% - var(--content-gutter) * 2, var(--content-width));
+    margin-inline: auto;
+    padding-block: 4rem 8rem;   /* bottom: room for the navbar */
+}
+
+.title {
+    margin-bottom: 3rem;
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+    color: var(--foreground);
+}
+
+/* 3 piles on wide screens, fewer as the screen narrows, 1 on phones */
+.albums {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    isolation: isolate;   /* the piles' z-indexes stay inside the list, under the navbar and the open album */
+    gap: 4rem 3rem;
+}
+
+/* the list is a container, so a pile can tell when it is alone on its row (AlbumStack.module.css) */
+.albums {
+    container: albums / inline-size;
+}

@@ -1,0 +1,162 @@
+/* the dialog covers the whole screen; .backdrop below fades in behind its content */
+.view {
+    position: fixed;
+    inset: 0;
+    z-index: 8;   /* above the page, below the navbar (10), which stays usable */
+    /* also covers the room the page keeps for its scrollbar (--page-gutter, set in AlbumView.tsx),
+       so the album's scrollbar sits exactly where the page's was */
+    width: calc(100vw + var(--page-gutter, 0px));
+    right: auto;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--foreground);
+    overflow-y: auto;   /* AlbumView.tsx sets "scroll" when the page had a scrollbar */
+    overscroll-behavior: contain;
+    outline: none;
+    --card-shadow: rgb(20 20 30 / 0.22);
+}
+
+:global([data-theme="dark"]) .view {
+    --card-shadow: rgb(0 0 0 / 0.6);
+}
+
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--background) 72%, transparent);
+    /* -webkit- first: the CSS build keeps only the last of the two, and it must be the standard one */
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+}
+
+.view[data-state="open"] .backdrop {
+    opacity: 1;
+}
+
+/* closing: the page's scrollbar is back, so the album's own one steps aside */
+.view[data-state="closing"] {
+    overflow-y: hidden !important;   /* over the inline style AlbumView.tsx sets */
+}
+
+.content {
+    position: relative;   /* above .backdrop */
+    width: min(100% - var(--content-gutter) * 2, var(--content-width));
+    margin-inline: auto;
+    padding-block: 4rem 8rem;   /* bottom: room for the navbar */
+}
+
+/* the album's info fades in just after the photos start moving */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease 0.15s, transform 0.4s ease 0.15s;
+}
+
+.view[data-state="open"] .header {
+    opacity: 1;
+    transform: none;
+}
+
+.title {
+    font-family: var(--font-display);
+    font-size: var(--text-display);
+}
+
+.details {
+    margin-top: 0.25rem;
+    font-size: var(--text-small);
+    color: var(--foreground-muted);
+}
+
+.description {
+    margin-top: 1rem;
+    max-width: var(--measure);
+    font-size: var(--text-body);
+    line-height: 1.6;
+}
+
+.close {
+    padding: 0.25rem 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--text-small);
+    color: var(--foreground-muted);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close:hover {
+    color: var(--foreground);
+}
+
+.close:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+}
+
+/* the aligned grid; same 4:5 shape as the pile, so the flight lines up */
+.photos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 1rem;
+}
+
+.photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    transition:
+        transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.4s ease;
+}
+
+.image {
+    object-fit: cover;
+    border-radius: 4px;
+    box-shadow: 0 1px 2px var(--card-shadow), 0 16px 32px -16px var(--card-shadow);
+}
+
+/* the thumbnail button fills its grid cell */
+.thumb {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    cursor: zoom-in;
+}
+
+.thumb:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+}
+
+/* very narrow screens: "Close" leaves the album's info more room */
+@media (max-width: 30rem) {
+    .header {
+        gap: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backdrop,
+    .header,
+    .photo {
+        transition: none;
+    }
+}

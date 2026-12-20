@@ -1,14 +1,14 @@
 {
     "tr": {
         "home": "Ana Sayfa",
-        "about": "Hakkımda",
         "blogs": "Bloglar",
+        "gallery": "Galeri",
         "contact": "İletişim"
     },
     "en": {
         "home": "Home",
-        "about": "About",
         "blogs": "Blogs",
+        "gallery": "Gallery",
         "contact": "Contact"
     }
 }

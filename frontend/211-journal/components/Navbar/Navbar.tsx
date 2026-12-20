@@ -23,16 +23,16 @@ export default function Navbar() {
                 {t.home}
             </Link>
             <Link
-                href="/about"
-                className={pathname === '/about' ? styles.active : undefined}
-            >
-                {t.about}
-            </Link>
-            <Link
                 href="/blogs"
                 className={pathname === '/blogs' ? styles.active : undefined}
             >
                 {t.blogs}
+            </Link>
+            <Link
+                href="/gallery"
+                className={pathname === '/gallery' ? styles.active : undefined}
+            >
+                {t.gallery}
             </Link>
             <Link
                 href="/contact"
