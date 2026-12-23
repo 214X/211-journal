@@ -1,0 +1,213 @@
+.globe {
+    margin-block: 1.75rem 0;
+}
+
+/* as if written on the page with a pen */
+.note {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin: 0 auto 0.5rem;
+    font-family: var(--font-hand);
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1.1;
+    text-align: center;
+    text-wrap: balance;
+    transform: rotate(-2deg);
+}
+
+.note svg {
+    flex-shrink: 0;
+    width: 2.4rem;
+    margin-top: 0.6rem;
+    margin-bottom: -1.4rem;   /* the arrow reaches down towards the globe */
+    color: var(--accent-text);
+}
+
+.map {
+    position: relative;
+}
+
+/* createGlobe.ts reads its font and the theme's colors from here */
+.canvas {
+    display: block;
+    width: 100%;
+    height: 21rem;
+    font-family: var(--font-mono);
+    cursor: grab;
+    touch-action: pan-y;   /* sideways drags turn the globe, vertical ones still scroll the page */
+
+    /* the map has no frame: it fades out at the edges */
+    mask-image:
+        linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+        linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+    mask-composite: intersect;
+}
+
+.canvas:active {
+    cursor: grabbing;
+}
+
+.canvas[data-still] {
+    cursor: default;
+}
+
+.bar {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    max-width: 32rem;
+    margin: 0.75rem auto 0;
+}
+
+/* zoom out and zoom in, one on each side of the line */
+.step {
+    flex-shrink: 0;
+    height: 2rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: none;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.2s;
+}
+
+.step:hover {
+    background: var(--surface);
+}
+
+.step[aria-disabled="true"] {
+    background: none;
+    color: var(--foreground-muted);
+    opacity: 0.4;
+    cursor: default;
+}
+
+.stops {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    isolation: isolate;
+}
+
+.stops li {
+    position: relative;
+}
+
+/* the piece of line that leads here from the stop before */
+.stops li + li::before {
+    content: "";
+    position: absolute;
+    top: calc(1rem - 1px);   /* 1rem: the middle of the buttons */
+    right: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    transition: background-color 0.4s;
+}
+
+.stops li[data-reached]::before {
+    background: var(--accent-text);
+}
+
+.stop {
+    position: relative;
+    z-index: 1;   /* its dot sits on the line, in front of it */
+    width: 100%;
+    padding: 1.7rem 0 0.2rem;
+    border: 0;
+    background: none;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    color: var(--foreground-muted);
+    transition: color 0.2s;
+}
+
+.stop::before {
+    content: "";
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: var(--background);
+    transform: translate(-50%, -50%);
+    transition: border-color 0.4s, background-color 0.4s, scale 0.2s;
+}
+
+li[data-reached] > .stop::before {
+    border-color: var(--accent-text);
+}
+
+.stop[aria-current] {
+    font-weight: 600;
+    color: var(--accent-text);
+}
+
+.stop[aria-current]::before {
+    background: var(--accent-text);
+}
+
+.stop:hover {
+    color: var(--foreground);
+}
+
+.stop:hover::before {
+    scale: 1.25;
+}
+
+.stop[aria-current]:hover {
+    color: var(--accent-text);
+}
+
+/* phones: no room beside the line, so the buttons go under it */
+@media (max-width: 540px) {
+    .bar {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.6rem 0.75rem;
+    }
+
+    .stops {
+        order: -1;
+        flex-basis: 100%;
+    }
+}
+
+.step:focus-visible,
+.stop:focus-visible,
+.source:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.step:focus-visible {
+    border-radius: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .step,
+    .stop,
+    .stop::before,
+    .stops li + li::before {
+        transition: none;
+    }
+}
+
+/* sits on the map's bottom right corner */
+.source {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding-inline: 0.3rem;
+    font-size: 0.7rem;
+    color: var(--foreground-muted);
+    background: var(--background);
+}

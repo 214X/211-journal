@@ -1,0 +1,64 @@
+.thumb {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: hidden;
+    cursor: url("./zoom-in.svg") 16 16, zoom-in;   /* a small magnifier with a plus; the point is the middle of its glass */
+}
+
+.thumbImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: inherit;   /* the crop is set on the button, through className */
+}
+
+.thumb:focus-visible,
+.close:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+/* covers the whole screen, so a click anywhere lands on it */
+.dialog {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    cursor: url("./zoom-out.svg") 16 16, zoom-out;   /* the same one with a minus */
+}
+
+/* only while open: a display value on .dialog itself would show it when closed */
+.dialog[open] {
+    display: grid;
+    place-items: center;
+    animation: appear 0.2s ease;
+}
+
+@keyframes appear {
+    from { opacity: 0; }
+}
+
+.close {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: inherit;
+}
+
+/* the whole photo: as large as the screen allows, but never wider than 40rem */
+.fullImage {
+    width: min(90vw, 40rem, 85svh * var(--ratio));
+    height: auto;
+    border-radius: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dialog[open] {
+        animation: none;
+    }
+}

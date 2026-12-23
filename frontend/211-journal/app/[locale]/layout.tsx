@@ -14,7 +14,8 @@ import {
     Geist,
     Geist_Mono,
     Inter,
-    Bricolage_Grotesque
+    Bricolage_Grotesque,
+    Caveat
 } from "next/font/google";
 
 
@@ -40,6 +41,13 @@ const bricolage = Bricolage_Grotesque({
     subsets: ["latin", "latin-ext"],
     axes: ["wdth"],   // the narrow letters of the home page's title on phones
     display: "swap",
+});
+// handwriting, only for the note above the globe on the home page
+const caveat = Caveat({
+    variable: "--font-caveat",
+    subsets: ["latin", "latin-ext"],
+    display: "swap",
+    preload: false,
 });
 // ----- FONTS ENDS ------------------------------------------------
 
@@ -72,7 +80,7 @@ export default async function LocaleLayout({
             // Next 16: turn smooth scrolling off during page changes, keep it for #anchors
             data-scroll-behavior="smooth"
             suppressHydrationWarning
-            className={`${inter.variable} ${bricolage.variable} ${geistMono.variable}`}
+            className={`${inter.variable} ${bricolage.variable} ${geistMono.variable} ${caveat.variable}`}
         >
             <head>
                 <ThemeScript/>

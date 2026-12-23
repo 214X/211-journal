@@ -1,6 +1,7 @@
 /* the ghost and the typed text sit on top of each other in one grid cell */
 .typewriter {
     display: inline-grid;
+    text-align: start;   /* the first letter stays in place, also inside centered text */
 }
 
 .typewriter > * {

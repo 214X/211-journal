@@ -2,6 +2,12 @@
     "tr": {
         "name": "Burak Kuruçay",
         "jobTitle": "Yazılım Mühendisi",
+        "closePhoto": "Fotoğrafı kapat",
+        "photos": [
+            { "src": "/home-hero/abstract-art.webp", "caption": "Soyut Sanat", "alt": "Burak Kuruçay'ın yağlı boya tarzı portresi" },
+            { "src": "/home-hero/cartoon.webp",     "caption": "Çizgi Film",  "alt": "Burak Kuruçay'ın çizgi film tarzı portresi" },
+            { "src": "/home-hero/pixel.webp",       "caption": "Piksel",      "alt": "Burak Kuruçay'ın piksel sanatı portresi" }
+        ],
         "greetingBefore": "Selam, internetin ",
         "greetingEmphasis": "kısmen",
         "greetingAfter": "bana ait olan köşesine hoş geldin.",
@@ -44,6 +50,16 @@
             ],
             [
                 {
+                    "photos": true
+                }
+            ],
+            [
+                {
+                    "divider": true
+                }
+            ],
+            [
+                {
                     "text": "Tam olarak "
                 },
                 {
@@ -55,19 +71,12 @@
             ],
             [
                 {
-                    "divider": true
+                    "globe": true
                 }
             ],
             [
                 {
-                    "text": "Beni ve profesyonel hayatımı daha yakından tanımak istersen "
-                },
-                {
-                    "text": "şuraya",
-                    "href": "/about"
-                },
-                {
-                    "text": " bir göz at."
+                    "divider": true
                 }
             ],
             [
@@ -87,6 +96,12 @@
     "en": {
         "name": "Burak Kuruçay",
         "jobTitle": "Software Engineer",
+        "closePhoto": "Close photo",
+        "photos": [
+            { "src": "/home-hero/abstract-art.webp", "caption": "Abstract Art", "alt": "Oil-painting style portrait of Burak Kuruçay" },
+            { "src": "/home-hero/cartoon.webp",     "caption": "Cartoon",      "alt": "Cartoon style portrait of Burak Kuruçay" },
+            { "src": "/home-hero/pixel.webp",       "caption": "Pixel",        "alt": "Pixel art portrait of Burak Kuruçay" }
+        ],
         "greetingBefore": "Hey, welcome to the corner of the internet that's ",
         "greetingEmphasis": "partly",
         "greetingAfter": "mine.",
@@ -129,6 +144,16 @@
             ],
             [
                 {
+                    "photos": true
+                }
+            ],
+            [
+                {
+                    "divider": true
+                }
+            ],
+            [
+                {
                     "text": "I'm exactly "
                 },
                 {
@@ -140,19 +165,12 @@
             ],
             [
                 {
-                    "divider": true
+                    "globe": true
                 }
             ],
             [
                 {
-                    "text": "If you'd like to get to know me and my professional life a little better, "
-                },
-                {
-                    "text": "take a look over here",
-                    "href": "/about"
-                },
-                {
-                    "text": "."
+                    "divider": true
                 }
             ],
             [

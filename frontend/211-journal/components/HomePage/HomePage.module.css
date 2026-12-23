@@ -6,6 +6,8 @@
     justify-content: center;
 
     /* background-color: var(--background);  removed so the body background shows through */
+
+    overflow: clip;   /* a card flying off the photo stack must not widen the page */
 }
 
 .mainContainer {
@@ -14,47 +16,11 @@
     padding: 1.5rem var(--content-padding);
 }
 
-/* the whole about section is one --measure wide column, centered in the content box:
-   photo, greeting and paragraphs all start from the same left edge */
-.profile,
+/* centered in the content box. Phones use the full box, wider screens a share of the
+   footer's width (see the end of the file) */
 .aboutMeSection {
     width: 100%;
-    max-inline-size: var(--measure);
     margin-inline: auto;
-}
-
-.profile {
-    display: flex;
-    align-items: center;
-    gap: 1.2rem;
-    padding-block: 1rem;
-}
-
-.profileAvatar {
-    border-radius: 50%;
-    object-fit: cover;
-    width: 100%;
-    max-width: 7.25rem;
-    aspect-ratio: 1 / 1;
-    height: auto;
-    flex-shrink: 0;
-    box-shadow: 0 7px 18px -6px rgb(0 0 0 / 0.45);   /* light shadow behind the photo */
-}
-
-.profileTextContainer {
-    flex-direction: column;
-}
-
-.profileName {
-    font-size: 1.8rem;
-} 
-
-.profileJobTitle {
-    font-size: 1.15rem;
-    color: var(--foreground-muted);
-}
-
-.aboutMeSection{
     display: flex;
     flex-direction: column;
 }
@@ -63,6 +29,8 @@
     font-size: 1.6rem;
     line-height: 1.25;
     margin: 0.25rem 0 1rem;   /* closer to its paragraphs than to the profile above */
+    text-align: center;   /* phones: on the same axis as the photo and the name */
+    text-wrap: balance;
 }
 
 /* the one word the greeting leans on ("kısmen" / "partly"):
@@ -87,11 +55,18 @@
 }
 
 .aboutMeText {
+    max-inline-size: none;   /* fills the column instead of stopping at --measure */
     font-size: 1rem;
 }
 
 .aboutMeText + .aboutMeText {
     margin-top: 1rem;
+}
+
+/* the stack of portraits after the second paragraph */
+.photos {
+    width: 88%;
+    margin: 2rem auto 0.5rem;
 }
 
 /* a quiet * * * break between paragraphs */
@@ -144,5 +119,19 @@
 @media (min-width: 768px) {
     .mainContainer {
         padding-block: 0.5rem;
+    }
+
+    /* 100% is the content box without its side padding; the footer's width includes it.
+       90% of the footer is the profile above, and the text is 80% of that */
+    .aboutMeSection {
+        width: calc((100% + var(--content-padding) * 2) * 0.9 * 0.8);
+    }
+
+    .introductoryLine {
+        text-align: start;
+    }
+
+    .photos {
+        width: 62%;
     }
 }

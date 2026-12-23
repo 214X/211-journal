@@ -1,0 +1,62 @@
+{
+    "tr": {
+        "note": "büyük ihtimalle şu anda şuralarda bir yerdeyim",
+        "zoomIn": "Yakınlaş",
+        "zoomOut": "Uzaklaş",
+        "stops": [
+            "Dünya",
+            "Türkiye",
+            "İstanbul",
+            "Beyoğlu"
+        ],
+        "alts": [
+            "Dönen bir dünya, üzerinde Beyoğlu işaretli",
+            "Türkiye haritası, üzerinde İstanbul işaretli",
+            "İstanbul haritası: ilçeler, üzerinde Beyoğlu işaretli",
+            "Beyoğlu haritası: ilçe sınırı, kıyılar ve sokaklar"
+        ],
+        "labels": {
+            "beyoglu": "Beyoğlu",
+            "coordinates": "41.03°K 28.97°D",
+            "istanbul": "İstanbul",
+            "blackSea": "Karadeniz",
+            "mediterranean": "Akdeniz",
+            "marmara": "Marmara Denizi",
+            "goldenHorn": "Haliç",
+            "bosphorus": "Boğaz",
+            "istiklal": "İstiklal",
+            "taksim": "Taksim",
+            "galata": "Galata Kulesi"
+        }
+    },
+    "en": {
+        "note": "I'm probably somewhere around here right now",
+        "zoomIn": "Zoom in",
+        "zoomOut": "Zoom out",
+        "stops": [
+            "World",
+            "Türkiye",
+            "Istanbul",
+            "Beyoğlu"
+        ],
+        "alts": [
+            "A turning globe with Beyoğlu marked on it",
+            "Map of Türkiye with Istanbul marked on it",
+            "Map of Istanbul: its districts, with Beyoğlu marked",
+            "Map of Beyoğlu: the district's border, shores and streets"
+        ],
+        "labels": {
+            "beyoglu": "Beyoğlu",
+            "coordinates": "41.03°N 28.97°E",
+            "istanbul": "Istanbul",
+            "blackSea": "Black Sea",
+            "mediterranean": "Mediterranean",
+            "marmara": "Sea of Marmara",
+            "goldenHorn": "Golden Horn",
+            "bosphorus": "Bosphorus",
+            "istiklal": "İstiklal",
+            "taksim": "Taksim",
+            "galata": "Galata Tower"
+        }
+    }
+}

@@ -13,7 +13,7 @@ import styles from "./PhotoDeck.module.css";
  *
  * The top card flies past the deck's own edges while it leaves. Wherever the deck
  * is used, a full-width ancestor needs `overflow: clip`, or the page grows wider
- * for a moment and a sideways scrollbar appears (HomeHero's .hero does this).
+ * for a moment and a sideways scrollbar appears (HomePage's .homePageWrapper does this).
  */
 
 export type DeckPhoto = {
