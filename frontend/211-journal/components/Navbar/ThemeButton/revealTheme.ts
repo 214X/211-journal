@@ -15,8 +15,8 @@ export function revealTheme(origin: HTMLElement, theme: "light" | "dark", applyT
 
     root.style.setProperty("--reveal-x", `${left + width / 2}px`);
     root.style.setProperty("--reveal-y", `${top + height / 2}px`);
-    // far larger than the screen, because only the middle of the mask is fully opaque
-    root.style.setProperty("--reveal-size", `${Math.max(window.innerWidth, window.innerHeight) * 10}px`);
+    // far larger than the screen, because only the middle of the circle is fully opaque
+    root.style.setProperty("--reveal-size", `${Math.max(window.innerWidth, window.innerHeight) * 6.5}px`);
     root.dataset.themeReveal = theme;
 
     const transition = document.startViewTransition(() => {
@@ -26,9 +26,26 @@ export function revealTheme(origin: HTMLElement, theme: "light" | "dark", applyT
         root.style.colorScheme = theme;
     });
 
+    transition.ready.then(() => startWhenDrawn(root), () => {});
+
     const cleanUp = () => {
         // a second click may have started another reveal in the meantime
         if (root.dataset.themeReveal === theme) delete root.dataset.themeReveal;
     };
     transition.finished.then(cleanUp, cleanUp);
+}
+
+/** The first frames of a reveal can take long, because the browser gets its graphics ready in them.
+ *  Holds the circle at its smallest until they are on the screen, so that it never skips ahead. */
+async function startWhenDrawn(root: HTMLElement) {
+    const reveal = root.getAnimations({ subtree: true })
+        .find((animation) => (animation as CSSAnimation).animationName === "theme-reveal");
+    if (!reveal) return;
+
+    reveal.pause();
+    reveal.currentTime = 40;   // not 0: the circle must be there to be drawn
+    for (let frame = 0; frame < 4; frame++) {
+        await new Promise(requestAnimationFrame);
+    }
+    reveal.play();
 }
