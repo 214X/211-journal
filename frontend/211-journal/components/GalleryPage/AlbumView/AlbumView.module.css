@@ -108,6 +108,8 @@
 
 /* the aligned grid; same 4:5 shape as the pile, so the flight lines up */
 .photos {
+    /* keeps the photos' z-index inside the grid, so none of them covers the big photo */
+    isolation: isolate;
     list-style: none;
     margin: 0;
     padding: 0;
