@@ -68,22 +68,13 @@ export default function PhotoView({ photos, index, locale, t, onChange, onClose 
 
                 <figcaption className={styles.caption}>
                     <p className={styles.text}>{getContent(photo.caption, locale)}</p>
-                    <dl className={styles.meta}>
-                        <div>
-                            <dt>{t.taken}</dt>
-                            <dd>{formatDate(photo.takenAt, locale)}</dd>
-                        </div>
-                        <div>
-                            <dt>{t.added}</dt>
-                            <dd>{formatDate(photo.addedAt, locale)}</dd>
-                        </div>
-                        {photo.camera && (
-                            <div>
-                                <dt>{t.camera}</dt>
-                                <dd>{photo.camera}</dd>
-                            </div>
-                        )}
-                    </dl>
+                    {/* "17 Aralık 2026 · iPhone 14 Pro | 20 Aralık 2026 tarihinde eklendi" */}
+                    <p className={styles.meta}>
+                        {formatDate(photo.takenAt, locale)}
+                        {photo.camera && ` · ${photo.camera}`}
+                        {" | "}
+                        {t.added.replace("{date}", formatDate(photo.addedAt, locale))}
+                    </p>
                 </figcaption>
             </figure>
         </div>

@@ -1,12 +1,15 @@
 import Image from "next/image";
 import { getContent, Locale } from "@/i18n/getContent";
 import { formatDate } from "../formatDate";
-import type { Album } from "../types";
+import type { Album, Photo } from "../types";
 
 import styles from "./AlbumStack.module.css";
 
 // tilt of each card in the pile, top first; keep in sync with AlbumStack.module.css
 export const STACK_TILTS = [0, 3, -4];
+
+// width / height, read by the CSS: a landscape photo stays landscape, a portrait one portrait
+const ratio = ({ src }: Photo) => ({ "--ratio": src.width / src.height }) as React.CSSProperties;
 
 type AlbumStackProps = {
     album: Album;
@@ -24,20 +27,19 @@ export default function AlbumStack({ album, locale, photosLabel, eager = false, 
 
     return (
         <figure className={styles.album}>
-            <div className={styles.stack} ref={stackRef}>
+            <div className={styles.stack} style={ratio(cards[0])} ref={stackRef}>
                 {cards.map((photo, i) => (
                     <Image
                         key={photo.src.src}
                         src={photo.src}
                         // only the top photo is described; the ones behind are decoration
                         alt={i === 0 ? getContent(photo.alt, locale) : ""}
-                        fill
-                        sizes="(max-width: 560px) 70vw, 330px"
+                        sizes="(max-width: 560px) 70vw, 255px"
                         placeholder="blur"
                         loading={eager ? "eager" : "lazy"}
                         className={styles.card}
                         data-pos={i}
-                        style={{ zIndex: cards.length - i }}
+                        style={{ ...ratio(photo), zIndex: cards.length - i }}
                     />
                 ))}
             </div>

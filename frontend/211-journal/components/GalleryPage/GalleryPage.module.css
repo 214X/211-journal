@@ -20,6 +20,7 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
     isolation: isolate;   /* the piles' z-indexes stay inside the list, under the navbar and the open album */
     gap: 4rem 3rem;
+    align-items: end;   /* piles differ in height: their titles stay on one line */
 }
 
 /* the list is a container, so a pile can tell when it is alone on its row (AlbumStack.module.css) */

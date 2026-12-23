@@ -6,9 +6,7 @@
         "back": "Albüme dön",
         "previous": "Önceki fotoğraf",
         "next": "Sonraki fotoğraf",
-        "taken": "Çekildi",
-        "added": "Eklendi",
-        "camera": "Kamera"
+        "added": "{date} tarihinde eklendi"
     },
     "en": {
         "title": "Gallery",
@@ -17,8 +15,6 @@
         "back": "Back to album",
         "previous": "Previous photo",
         "next": "Next photo",
-        "taken": "Taken",
-        "added": "Added",
-        "camera": "Camera"
+        "added": "added {date}"
     }
 }

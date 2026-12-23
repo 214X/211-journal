@@ -63,7 +63,7 @@ export default function AlbumView({ album, locale, t, getStack, onClose }: Album
 
         if (stack && !reducedMotion()) {
             stack.style.visibility = "hidden";   // the pile turns into the photos
-            pile(photos, stack.getBoundingClientRect(), false);
+            pile(photos, stack, false);
         }
         dialog.dataset.state = "closed";
         dialog.getBoundingClientRect();   // draw the start positions before animating
@@ -93,7 +93,7 @@ export default function AlbumView({ album, locale, t, getStack, onClose }: Album
         // so the pile is measured where it will really be when the photos land
         unlockPageScroll();
         dialog.dataset.state = "closing";
-        if (animate) pile(photoElements(dialog), stack.getBoundingClientRect(), true);
+        if (animate) pile(photoElements(dialog), stack, true);
 
         const timer = setTimeout(() => {
             dialog.close();
@@ -200,24 +200,38 @@ function photoElements(dialog: HTMLElement) {
 }
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const thumbOf = (photo: HTMLElement) => photo.querySelector("button")!;
 const delay = (i: number) => Math.min(i, MAX_STAGGER) * STAGGER;
 
-// Move every photo onto the pile: same center and width, tilted like the pile's cards.
-// Photos past the pile's top cards hide behind them.
-function pile(photos: HTMLElement[], stack: DOMRect, animate: boolean) {
+// Move every photo onto its card in the pile: same center, size, shape and tilt.
+// Photos past the pile's cards hide behind the top one.
+function pile(photos: HTMLElement[], stack: HTMLElement, animate: boolean) {
+    const cards = [...stack.querySelectorAll<HTMLElement>("[data-pos]")];
+
     photos.forEach((el, i) => {
+        const card = cards[i] ?? cards[0];
+        const c = card.getBoundingClientRect();   // only its center: the tilt makes this box bigger than the card
         const r = el.getBoundingClientRect();
-        const x = stack.left + stack.width / 2 - (r.left + r.width / 2);
-        const y = stack.top + stack.height / 2 - (r.top + r.height / 2);
-        const scale = stack.width / r.width;
+        const x = c.left + c.width / 2 - (r.left + r.width / 2);
+        const y = c.top + c.height / 2 - (r.top + r.height / 2);
+        const scale = card.offsetWidth / r.width;
         const tilt = STACK_TILTS[i] ?? 0;
+        // closing: the last photos leave first, so the top of the pile lands last
+        const wait = animate ? `${delay(photos.length - 1 - i)}ms` : "";
 
         el.style.transition = animate ? "" : "none";
-        // closing: the last photos leave first, so the top of the pile lands last
-        el.style.transitionDelay = animate ? `${delay(photos.length - 1 - i)}ms` : "";
+        el.style.transitionDelay = wait;
         el.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${scale})`;
         el.style.opacity = i < STACK_TILTS.length ? "1" : "0";
         el.style.zIndex = String(photos.length - i);
+
+        // the grid crops to 4:5; on the pile the photo has its card's shape
+        const thumb = thumbOf(el);
+        const height = card.offsetHeight / scale;
+        thumb.style.transition = animate ? "" : "none";
+        thumb.style.transitionDelay = wait;
+        thumb.style.top = `${(r.height - height) / 2}px`;
+        thumb.style.height = `${height}px`;
     });
 }
 
@@ -228,5 +242,11 @@ function spread(photos: HTMLElement[]) {
         el.style.transitionDelay = `${delay(i)}ms`;
         el.style.transform = "";
         el.style.opacity = "";
+
+        const thumb = thumbOf(el);
+        thumb.style.transition = "";
+        thumb.style.transitionDelay = `${delay(i)}ms`;
+        thumb.style.top = "";
+        thumb.style.height = "";
     });
 }

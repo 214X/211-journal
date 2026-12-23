@@ -106,7 +106,7 @@
     outline-offset: 4px;
 }
 
-/* the aligned grid; same 4:5 shape as the pile, so the flight lines up */
+/* the aligned grid; every photo is cropped to 4:5 here, whatever its own shape */
 .photos {
     /* keeps the photos' z-index inside the grid, so none of them covers the big photo */
     isolation: isolate;
@@ -132,10 +132,17 @@
     box-shadow: 0 1px 2px var(--card-shadow), 0 16px 32px -16px var(--card-shadow);
 }
 
-/* the thumbnail button fills its grid cell */
+/* The thumbnail button fills its grid cell. On the pile it takes the photo's own shape
+   (AlbumView.tsx), and turns into the 4:5 crop during the flight. */
 .thumb {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transition:
+        top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+        height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
     padding: 0;
     border: 0;
     border-radius: 4px;
@@ -158,7 +165,8 @@
 @media (prefers-reduced-motion: reduce) {
     .backdrop,
     .header,
-    .photo {
+    .photo,
+    .thumb {
         transition: none;
     }
 }

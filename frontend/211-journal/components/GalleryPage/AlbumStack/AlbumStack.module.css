@@ -3,6 +3,7 @@
     margin: 0;
     width: 100%;
     max-width: 18.75rem;   /* never bigger than on a wide screen (~300px) */
+    container-type: inline-size;   /* the photos are sized by the album's width (cqi) */
     --card-shadow: rgb(20 20 30 / 0.22);
     --card-shadow-strong: rgb(20 20 30 / 0.38);
 }
@@ -12,14 +13,28 @@
     --card-shadow-strong: rgb(0 0 0 / 0.8);
 }
 
-/* every card sits on top of the others */
-.stack {
-    position: relative;
-    aspect-ratio: 4 / 5;
+/* The pile is as big as its top photo. Like prints of one size, some turned sideways:
+   every photo keeps its own shape (--ratio) and their long sides are equal (--long).
+   85%: the rest of the width is the room between two piles. */
+.stack,
+.card {
+    --long: 85cqi;
+    width: calc(var(--long) * min(1, var(--ratio)));
+    aspect-ratio: var(--ratio);
 }
 
+.stack {
+    position: relative;
+}
+
+/* every card sits on top of the others, centered, bottom edges together */
 .card {
-    object-fit: cover;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    translate: -50% 0;
+    height: auto;
+    max-width: none;   /* a landscape photo may be wider than the portrait one on top */
     border-radius: 4px;
     box-shadow: 0 1px 2px var(--card-shadow), 0 24px 50px -20px var(--card-shadow);
     transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -92,12 +107,18 @@
 .album:focus-within .card[data-pos="2"] { transform: rotate(-6deg) translate(-3%, 2.5%); }
 
 /* One pile per row (phones): a pile as wide as the row is too big, 70% of it is enough.
+   The album is already narrowed, so the photos fill it.
    Judged by the list's width, not the screen's, so it matches the grid exactly:
    the list fits two piles from 35rem up (2 × 16rem + the 3rem gap). */
 @container albums (max-width: 34.99rem) {
     .album {
         width: 70%;
         margin-inline: auto;   /* the pile and its title move together, centered in the row */
+    }
+
+    .stack,
+    .card {
+        --long: 100cqi;
     }
 }
 
