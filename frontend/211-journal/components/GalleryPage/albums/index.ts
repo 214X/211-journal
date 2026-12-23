@@ -1,8 +1,9 @@
 import type { Album } from "../types";
 import aquarium from "./aquarium";
+import greece from "./greece";
 
 // add every new album here; the order doesn't matter, the list is sorted below
-const all: Album[] = [aquarium];
+const all: Album[] = [aquarium, greece];
 
 // newest first, by date added (ISO dates sort correctly as plain strings)
 const byNewest = (a: { addedAt: string }, b: { addedAt: string }) =>
