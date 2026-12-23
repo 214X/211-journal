@@ -1,30 +1,54 @@
 {
     "tr": {
         "owner": "Burak Kuruçay",
-        "ownerSuffix": "",
         "words": ["Tüketiyorum", "üretiyorum", "öğreniyorum"],
         "leadRest": "Çoğu zaman aynı anda. Burası, hepsinin kaydını tuttuğum kara kutu.",
         "primaryCta": "Ben kimim?",
         "psText": "Bir merhaba bırakmak istersen,",
         "psLink": "buradan",
-        "photos": [
-            { "src": "/home-hero/abstract-art.webp", "caption": "Soyut Sanat", "alt": "Burak Kuruçay'ın yağlı boya tarzı portresi" },
-            { "src": "/home-hero/cartoon.webp",     "caption": "Çizgi Film",  "alt": "Burak Kuruçay'ın çizgi film tarzı portresi" },
-            { "src": "/home-hero/pixel.webp",       "caption": "Piksel",      "alt": "Burak Kuruçay'ın piksel sanatı portresi" }
-        ]
+        "scroll": "Daha fazlası için kaydır",
+        "song": {
+            "kind": "Son dinlediğim şarkı",
+            "link": "Spotify'da aç",
+            "missingTitle": "Şu an sessizlik",
+            "missingText": "Spotify'a ulaşamadım, birazdan yeniden deneyeceğim."
+        },
+        "project": {
+            "kind": "Şu anki projem",
+            "title": "211 Journal",
+            "text": "Şu an gezdiğin bu site üzerinde çalışıyorum."
+        },
+        "blog": {
+            "kind": "Blog",
+            "title": "İlk yazı yolda",
+            "text": "Öğrendiklerimi burada yazacağım. Sayfası henüz hazır değil.",
+            "link": "Bloglara git"
+        }
     },
     "en": {
         "owner": "Burak Kuruçay",
-        "ownerSuffix": "'s",
         "words": ["I consume", "I build", "I learn"],
         "leadRest": "Usually all at once. This is the black box where it all gets recorded.",
         "primaryCta": "Who am I?",
         "psText": "If you want to say hi,",
         "psLink": "here",
-        "photos": [
-            { "src": "/home-hero/abstract-art.webp", "caption": "Abstract Art", "alt": "Oil-painting style portrait of Burak Kuruçay" },
-            { "src": "/home-hero/cartoon.webp",     "caption": "Cartoon",      "alt": "Cartoon style portrait of Burak Kuruçay" },
-            { "src": "/home-hero/pixel.webp",       "caption": "Pixel",        "alt": "Pixel art portrait of Burak Kuruçay" }
-        ]
+        "scroll": "Scroll for more",
+        "song": {
+            "kind": "Last song I played",
+            "link": "Open in Spotify",
+            "missingTitle": "Silence for now",
+            "missingText": "I couldn't reach Spotify. I'll try again in a moment."
+        },
+        "project": {
+            "kind": "My current project",
+            "title": "211 Journal",
+            "text": "I'm working on the very site you're on."
+        },
+        "blog": {
+            "kind": "Blog",
+            "title": "First post on its way",
+            "text": "I'll write about what I learn here. The page isn't ready yet.",
+            "link": "Go to the blogs"
+        }
     }
 }

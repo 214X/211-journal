@@ -1,116 +1,386 @@
-/* Full-width band. overflow: clip cuts off a deck card flying past the screen edge,
-   so the page never gets wider (no sideways scrollbar, no layout jump).
-   Unlike overflow: hidden, it does not turn the hero into a scroll container. */
+/* The hero is a magazine cover printed straight on the page: the title as wide as the cover,
+   the dot picture in front of it, a quiet text and one card. */
+
+/* the cover's own width is 100cqw inside it, so the title can be exactly as wide as the cover */
 .hero {
-    overflow: clip;
-}
+    --card: #fff;
+    --dots-field: color-mix(in srgb, var(--foreground-muted) 42%, var(--background));
 
-/* ---------- mobile (default): deck on top, text below ---------- */
-.container {
-    min-height: 100svh;
-    max-width: 1240px;
+    container-type: inline-size;
+    width: min(100% - var(--content-gutter) * 2, 33rem);
     margin-inline: auto;
-    padding: 0.75rem 1.5rem 2rem;
-
-    display: grid;
-    align-content: center;
-    gap: 1.75rem;
 }
 
-.text {
+:global([data-theme="dark"]) .hero {
+    --card: #292424;
+}
+
+/* ---------- phones and tablets: a portrait cover, one column, exactly one screen high ---------- */
+.cover {
+    position: relative;
+    isolation: isolate;
+
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin: auto;
+    min-height: 100svh;
+    padding-block: clamp(0.9rem, 2.4svh, 1.6rem) clamp(0.8rem, 2svh, 1.4rem);
 }
 
+/* the line above the title */
 .owner {
+    margin-bottom: 0.8rem;
     font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-style: italic;
-    font-weight: 500;
-    color: var(--foreground-muted);
-}
-
-.owner b {
-    font-style: normal;
+    font-size: 1.4rem;
     font-weight: 700;
-    color: var(--foreground);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
 }
 
-/* Stacked title: a huge "211", with "Journal" in red right under it */
+/* one line, in the size that makes it exactly as wide as the cover.
+   The narrow letters make it taller at the same width */
 .title {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-
     font-family: var(--font-display);
-    font-size: clamp(5rem, 27vw, 11rem);
-    font-weight: 700;
-    line-height: 0.82;
-    letter-spacing: -0.05em;
+    font-size: 28.8cqw;
+    font-stretch: 75%;
+    font-weight: 800;
+    line-height: 0.74;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+}
 
-    margin-bottom: 0.5rem;   /* extra room between the title and the text below */
+.title span,
+.title em {
+    display: inline-block;
+}
+
+.title span {
+    margin-left: -0.03em;
 }
 
 /* Bricolage has no italic: the browser slants the upright letters */
 .title em {
-    margin: 0.08em 0 0 0.35em;   /* a little air under the digits, and stepped in to the right on purpose */
-
-    font-size: 0.54em;
+    margin-left: -0.06em;
     font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--accent-text);   /* was #e6142d */
-}
-
-/* Body text stays quieter than the title: smaller, and muted except for the red words */
-.lead {
-    font-size: 1rem;
-    line-height: 1.65;
-    max-width: 36ch;
-    color: var(--foreground-muted);
-}
-
-.word {
-    white-space: nowrap;   /* keep the icon on the same line as its word */
+    letter-spacing: -0.035em;
     color: var(--accent-text);
 }
 
-.word svg {
-    display: inline-block;   /* the global reset makes svg a block, which would break the line */
-    width: 1em;
-    height: 1em;
-    margin-left: 0.15em;
-    vertical-align: -0.12em;
-    animation: jump 1s infinite;
+/* takes the height the texts and the card leave, up to what the widest picture needs */
+.stage {
+    order: 1;
+    z-index: 1;
+    flex: 1 0 5.4rem;
+    max-height: 54cqw;
+    container-type: size;
+    display: grid;
+    place-content: center;
+    pointer-events: none;
 }
 
-/* Skip-rope jump: falls with gravity (ease-in), lands, then springs back up (ease-out) */
-@keyframes jump {
-    0%, 100% {
-        transform: translateY(-25%);
-        animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-    }
-    50% {
-        transform: none;
-        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
-    }
+/* the picture stands in front of the title and spills over the card. Its outer rows are empty,
+   so it is taller than the stage: the shape itself only touches the title and the card.
+   It lets the pointer through, so what is under it stays clickable */
+.dots {
+    width: calc(100cqh / 0.656);
+    aspect-ratio: 1;
+    color: var(--dots-field);   /* read by createDots.ts */
+    pointer-events: none;
 }
 
-/* ---------- actions: text links instead of capsule buttons ---------- */
-.actions {
-    margin-top: 0.75rem;   /* a little more room above the links, in place of a separator */
+/* ----- the card ----- */
+.card {
+    order: 2;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    align-items: center;
+    padding: clamp(0.6rem, 1.6svh, 1.1rem) 1.2rem clamp(0.8rem, 1.8svh, 1.2rem);
+
+    text-align: center;
+    background: var(--card);
+    border-radius: 30px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+.hold {
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    width: 100%;
+    min-height: 7.7rem;  /* the tallest piece: the card keeps its height when the piece changes */
+}
+
+.piece {
+    display: block;
+    max-width: 19rem;
+    animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes rise {
+    from {
+        transform: translateY(12px);
+    }
+}
+
+.piece > span {
+    display: block;
+}
+
+.kind {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--accent-text);
+}
+
+.name {
+    margin-top: 0.2rem;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+}
+
+.long .name {
+    font-size: 1.3rem;
+}
+
+a.piece:hover .name {
+    color: var(--accent-text);
+}
+
+.text {
+    margin-top: 0.3rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-wrap: pretty;
+    color: var(--foreground-muted);
+}
+
+.open {
+    margin-top: 0.4rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+/* the last song: a record turning halfway out of its sleeve, with the texts next to it */
+.song {
+    display: grid;
+    grid-template-columns: auto auto;   /* as wide as its content, so the record and the texts are centered together */
+    align-content: center;
+    column-gap: 1rem;
+    text-align: left;
+}
+
+.song > * {
+    grid-column: 2;
+}
+
+.song .kind {
+    grid-column: 1 / -1;
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+.song .name,
+.song .text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.song .name {
+    margin-top: 0;
+    font-size: 1.25rem;
+}
+
+.song .text {
+    -webkit-line-clamp: 1;
+    margin-top: 0.2rem;
+}
+
+.record {
+    --sleeve: 4.8rem;
+
+    position: relative;
+    grid-column: 1;
+    grid-row: 2 / 5;
+    align-self: center;
+    width: calc(var(--sleeve) * 1.56);
+    height: var(--sleeve);
+}
+
+.sleeve {
+    position: relative;
+    width: var(--sleeve);
+    height: var(--sleeve);
+    object-fit: cover;
+    border-radius: 0.5rem;
+    box-shadow: 2px 0 6px rgb(0 0 0 / 0.25);
+}
+
+/* black grooves with a shine across them */
+.disc {
+    position: absolute;
+    inset: 3% auto 3% calc(var(--sleeve) * 0.62);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        conic-gradient(from 40deg, transparent 0 8%, rgb(255 255 255 / 0.22) 13%, transparent 18% 58%, rgb(255 255 255 / 0.22) 63%, transparent 68%),
+        repeating-radial-gradient(circle, #141212 0 2px, #262222 2px 3px);
+    animation:
+        slide-out 0.7s 0.15s cubic-bezier(0.2, 0.9, 0.3, 1) backwards,
+        turn 3.2s linear infinite;
+}
+
+/* the red label in two tones, so the turning shows, with the hole in the middle */
+.disc::after {
+    content: "";
+    position: absolute;
+    inset: 32%;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, var(--card) 11%, transparent 13%),
+        conic-gradient(from 20deg, #aa0505 0 50%, #7d0404 50%);
+}
+
+@keyframes slide-out {
+    from {
+        translate: -66% 0;
+    }
+}
+
+@keyframes turn {
+    to {
+        rotate: 360deg;
+    }
+}
+
+/* ----- the three buttons, with the tile that slides to the picked one ----- */
+.switch {
+    order: -1;
+    position: relative;
+    display: flex;
+    margin-bottom: clamp(0.3rem, 1.2svh, 0.9rem);
+}
+
+.switch button {
+    position: relative;   /* in front of the tile */
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--foreground-muted);
+    transition: color 0.3s;
+}
+
+.switch button:hover {
+    color: var(--foreground);
+}
+
+.switch button[aria-pressed="true"] {
+    color: var(--accent-text);
+}
+
+.switch svg {
+    width: 23px;
+    height: 23px;
+}
+
+/* the same spring as the navbar's tile */
+.tile {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--background);
+    transform: translateX(calc(var(--at) * 48px));
+    transition: transform 525ms linear(0, 0.096, 0.299, 0.521, 0.715, 0.861, 0.958, 1.014, 1.04, 1.046, 1.041, 1.032, 1.021, 1.013, 1.006, 1.002, 0.999, 0.998, 0.998, 0.998, 1);
+}
+
+@supports (corner-shape: squircle) {
+    .card {
+        border-radius: 56px;
+        corner-shape: squircle;
+    }
+
+    .tile {
+        border-radius: 40px;
+        corner-shape: squircle;
+    }
+}
+
+/* ----- the text ----- */
+.intro {
+    order: 3;
+    margin-block: auto;   /* on tall screens the spare height goes around the text */
+    padding-top: clamp(0.9rem, 2.4svh, 1.8rem);
+    text-align: center;   /* like the card above it */
+}
+
+/* a word and the comma after it stay together */
+.keep {
+    white-space: nowrap;
+}
+
+.lead {
+    font-family: var(--font-display);
+    font-size: clamp(1.02rem, 2.3svh, 1.2rem);
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: var(--foreground-muted);
+}
+
+/* the three words are buttons too; the one whose turn it is turns red and gets a line */
+.word {
+    position: relative;
+    padding: 0;
+    border: none;
+    background: none;
+    font-weight: 700;
+    letter-spacing: inherit;
+    color: var(--foreground);
+    transition: color 0.3s;
+}
+
+.word::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -0.02em;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+.word:hover,
+.word[aria-pressed="true"] {
+    color: var(--accent-text);
+}
+
+.word[aria-pressed="true"]::after {
+    transform: none;
 }
 
 .primary {
-    align-self: flex-start;
-    padding-bottom: 0.15rem;
+    display: inline-block;
+    margin-top: clamp(0.5rem, 1.5svh, 1.1rem);
+    padding-bottom: 0.1rem;
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: clamp(1.2rem, 2.7svh, 1.4rem);
     font-weight: 700;
+    line-height: 1.3;
 
     /* underline drawn as a background, so it can slide away on hover */
     background: linear-gradient(var(--accent-text), var(--accent-text)) left bottom / 100% 2px no-repeat;
@@ -128,196 +398,358 @@
     transition: transform 0.3s ease;
 }
 
-.primary:hover .arrow {
-    transform: translateX(6px);
+a:hover > .arrow,
+a:hover > .open .arrow {
+    transform: translateX(5px);
 }
 
+/* ----- the last line ----- */
+.foot {
+    order: 4;
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(0.5rem, 1.6svh, 1.4rem);
+    color: var(--foreground-muted);
+}
+
+/* under "Who am I?" */
 .ps {
+    max-width: 13rem;   /* two short lines: one long line would run under the round menu button */
+    margin: clamp(0.4rem, 1.2svh, 0.9rem) auto 0;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    text-wrap: balance;
     color: var(--foreground-muted);
 }
 
 .ps a {
+    white-space: nowrap;
     color: var(--accent-text);
 }
 
-.ps a:hover .arrow {
-    transform: translateX(4px);
+.scroll {
+    display: flex;
+    gap: 0.55rem;
+    white-space: nowrap;
 }
 
-.primary:focus-visible,
-.ps a:focus-visible {
+.scroll:hover {
+    color: var(--foreground);
+}
+
+.scroll span {
+    color: var(--accent-text);
+    animation: drop 1.6s infinite;
+}
+
+/* falls with gravity (ease-in), then springs back up (ease-out) */
+@keyframes drop {
+    0%, 100% {
+        transform: translateY(-3px);
+        animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+    }
+    50% {
+        transform: translateY(4px);
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
+}
+
+.cover :is(a, button):focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 4px;
+    border-radius: 4px;
 }
 
-/* ---------- mobile: fit the whole hero on any screen size ----------
-   Order on mobile: name, logo, text, then the deck, then the two links.
-   .text is "display: contents" here, so its children sit directly in this column and the
-   deck can go between the text and the links (the markup stays the same as on desktop).
-
-   The hero is one screen tall. Everything but the deck takes the height it needs, and the deck
-   gets exactly the height that is left: .deckColumn is a size container, so 100cqh is that
-   leftover height, and the deck's width is worked out from it (×1.3 turns a height into the
-   width of a card plus its caption row). The deck is never wider than 85% of the column. */
-@media (max-width: 1023px) {
-    .container {
-        /* a phone-width column, centered: on wider screens (large phones, small tablets)
-           the text, logo and deck keep the same alignment as on a phone */
-        max-width: calc(28rem + 3rem);   /* 28rem of content plus the 1.5rem side padding */
-
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        padding-top: 2rem;   /* the name opens the page, so it gets air above it */
-        padding-bottom: 2rem;
-    }
-
-    .text {
-        display: contents;
-    }
-
-    /* the name sits centered above the logo */
-    .owner {
-        align-self: center;
-    }
-
-    /* the logo is centered and 10% larger than the shared size */
-    .title {
-        align-self: center;
-        margin-block: 0.75rem 1.25rem;
-        font-size: clamp(5.5rem, 29.7vw, 8.3rem);   /* stops growing once the column stops growing */
-    }
-
-    .lead {
-        max-width: none;   /* the column is already phone-width, so the text can use all of it */
-        color: color-mix(in srgb, var(--foreground) 85%, transparent);
-    }
-
-    /* the deck sits between the text and the links */
-    .deckColumn {
-        order: 1;
-        flex: 1 1 0;
-        min-height: 11rem;   /* below this the page scrolls instead of shrinking the deck further */
-        margin-block: 1.25rem;
-        container-type: size;
-
-        display: flex;
-        justify-content: center;
-        align-items: center;
-
-        --hero-deck-width: min(85%, calc((100cqh - 2.75rem) * 1.3));
-    }
-
-    .actions {
-        order: 2;
-        margin-top: 0;
-    }
-}
-
-/* the links stay clear of the menu button at the bottom right (wider, the column is far from it) */
-@media (max-width: 620px) {
-    .actions {
-        padding-right: 4.5rem;
-    }
-}
-
-/* Short phones (iPhone SE, small Androids): tighten the text so the deck can stay readable */
-@media (max-width: 1023px) and (max-height: 760px) {
-    .container {
-        padding-top: 1.5rem;
-    }
-
+/* the narrowest phones: the date stays on one line and the song's name fits next to the record */
+@media (max-width: 359px) {
     .owner {
         font-size: 1.15rem;
     }
 
-    .title {
-        margin-block: 0.5rem 0.85rem;
-        font-size: clamp(4.4rem, 24.2vw, 6.8rem);
+    .song {
+        column-gap: 0.7rem;
     }
 
-    .lead {
-        font-size: 0.95rem;
-        line-height: 1.55;
-    }
-
-    .deckColumn {
-        margin-block: 0.85rem;
-    }
-
-    .actions {
-        gap: 0.35rem;
-    }
-
-    .primary {
+    .song .name {
         font-size: 1.3rem;
     }
 
-    .ps {
-        font-size: 0.95rem;
+    .record {
+        --sleeve: 3.9rem;
     }
 }
 
-/* ---------- desktop: text on the left, deck on the right ----------
-   Sizes here are 110% of the mobile ones, so the hero fills more of a large screen.
-   The hero switches to two columns at 1024px, later than the rest of the site (768px):
-   below that the text column's minimum width and the gap leave too little room for the deck,
-   so tablets and small laptop windows get the centered single-column layout instead. */
+/* very small phones: a smaller record leaves the texts enough room */
+@media (max-width: 359px) {
+    .hold {
+        min-height: 10.2rem;
+    }
+
+    .song {
+        column-gap: 0.8rem;
+    }
+
+    .record {
+        --sleeve: 3.4rem;
+    }
+}
+
+/* short phones: only what is needed stays, so it still fits one screen */
+@media (max-width: 1023px) and (max-height: 620px) {
+    .owner {
+        margin-bottom: 0.5rem;
+    }
+
+    .stage {
+        flex-basis: 4.2rem;
+    }
+
+    .hold {
+        min-height: 6.4rem;
+    }
+
+    .kind,
+    .song .kind {
+        margin-bottom: 0.2rem;
+    }
+
+    .record {
+        --sleeve: 4.4rem;
+    }
+
+    .piece:not(.song) .text,
+    .foot {
+        display: none;
+    }
+}
+
+/* ---------- desktop: one screen, the text on the left, the picture in the middle, the card on the right ---------- */
 @media (min-width: 1024px) {
-    .container {
-        max-width: 1364px;
-        grid-template-columns: minmax(380px, 1fr) 1.25fr;   /* text gets more room, so the deck does not overpower it */
-        align-items: center;
-        gap: 6.25rem;
-        padding: 3rem 3rem 4rem;
+    .hero {
+        display: grid;
+        align-content: center;
+        width: min(100% - 6rem, 1240px);
+        min-height: 100svh;
     }
 
-    .text {
-        gap: 1.375rem;
+    /* its height follows its width, so it keeps its shape on every screen */
+    .cover {
+        --height: max(560px, min(100svh - 4rem, 76cqw));
+        --title-height: 16.6cqw;
+        --picture: min(60cqw, var(--height) - 6.5rem - var(--title-height) * 0.22);
+
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-rows: auto auto minmax(0, 1fr) auto;
+        height: var(--height);
+        min-height: 0;
+        padding-block: 0;
     }
 
-    .deckColumn {
-        order: 2;
+    /* the picture itself is the grid's item here */
+    .stage {
+        display: contents;
     }
 
     .owner {
-        font-size: 1.485rem;
+        grid-column: 1 / -1;
+        margin-bottom: 1.3rem;
+        font-size: 1.6rem;
     }
 
     .title {
-        font-size: clamp(8rem, 16vw, 14rem);
+        grid-column: 1 / -1;
+        grid-row: 2;
+        font-size: 22.17cqw;
+        font-stretch: 100%;
+        font-weight: 700;
+    }
+
+    .dots {
+        z-index: 1;
+        grid-column: 2;
+        grid-row: 2 / 4;
+        align-self: end;
+        width: var(--picture);
+        margin: 0 -2rem calc(var(--title-height) * 0.36 - 1.6rem);
+    }
+
+    .intro {
+        grid-column: 1;
+        grid-row: 3;
+        align-self: start;
+        z-index: 2;
+        max-width: 18rem;
+        margin: 0;
+        padding-top: clamp(1.8rem, 7vh, 5rem);
+        text-align: left;
+    }
+
+    /* the picture's right edge is a tenth of its width inside its box: reach a little past it */
+    .card {
+        grid-column: 3;
+        grid-row: 3 / 5;
+        align-self: end;
+        justify-self: end;
+        align-items: flex-start;
+        width: calc(100% + var(--picture) * 0.1 - 1.5rem);
+        max-width: 24rem;
+        margin-bottom: clamp(1.8rem, 6vh, 4rem);   /* lifts it off the last line, closer to the picture's middle */
+        padding: 1.5rem 1.1rem 1rem 2.2rem;
+        text-align: left;
+    }
+
+    .hold {
+        justify-items: start;
+        min-height: 13.6rem;
+    }
+
+    .lead {
+        font-size: 1.12rem;
+        line-height: 1.55;
+        text-wrap: pretty;
+    }
+
+    .primary {
+        margin-top: 1.1rem;
+        font-size: 1.4rem;
+    }
+
+    .ps {
+        max-width: none;
+        margin: 0.9rem 0 0;
+        font-size: inherit;
+        line-height: inherit;
+    }
+
+    .switch {
+        order: 0;
+        margin: 0.7rem 0 0 -0.7rem;
+    }
+
+    .name {
+        margin-top: 0.3rem;
+        font-size: 1.45rem;
+    }
+
+    .text {
+        margin-top: 0.45rem;
+        font-size: inherit;
+        line-height: 1.45;
+    }
+
+    .open {
+        margin-top: 0.55rem;
+    }
+
+    .long .name {
+        font-size: 1.28rem;
+    }
+
+    /* no room for the texts next to the record here: they go under it */
+    .song {
+        display: block;
+    }
+
+    .song .kind {
+        margin: 0;
+        text-align: left;
+    }
+
+    .song .name {
+        -webkit-line-clamp: 1;
+        margin-top: 0.3rem;
+        font-size: 1.45rem;
+    }
+
+    .song .text {
+        margin-top: 0.2rem;
+    }
+
+    .record {
+        --sleeve: 5.6rem;
+
+        margin: 0.7rem 0 0.8rem;
+    }
+
+    /* spans the cover so the middle line is in the middle, but must not cover the card */
+    .foot {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        margin: 0;
+        pointer-events: none;
+    }
+
+    .foot a {
+        pointer-events: auto;
+    }
+}
+
+/* the round menu button sits on the card's corner here */
+@media (min-width: 1024px) and (max-width: 1149px) {
+    .card {
+        padding-right: 1.6rem;
+    }
+}
+
+/* the navbar is a column on the left here: the same room on both sides clears it
+   and keeps the cover in the middle of the screen */
+@media (min-width: 1150px) {
+    .hero {
+        width: min(100% - var(--content-gutter) * 2, 1240px);
+    }
+}
+
+@media (min-width: 1024px) and (max-height: 800px) {
+    .owner {
         margin-bottom: 1rem;
     }
 
     .lead {
-        font-size: 1.1rem;
-        line-height: 1.75;
+        font-size: 1.08rem;
     }
 
     .primary {
-        font-size: 1.65rem;
+        margin-top: 0.8rem;
+        font-size: 1.25rem;
     }
 
-    .ps {
-        font-size: 1.1rem;
+    .hold {
+        min-height: 12rem;
     }
-}
 
-/* the navbar is a column on the left here: clear it and its labels.
-   The extra room fades out once the hero is centered away from it. */
-@media (min-width: 1150px) {
-    .container {
-        padding-left: max(3rem, var(--content-gutter) - max(0px, (100vw - 1364px) / 2));
+    .name,
+    .song .name {
+        font-size: 1.3rem;
+    }
+
+    .long .name {
+        font-size: 1.2rem;
+    }
+
+    .text {
+        font-size: 0.95rem;
+    }
+
+    .record {
+        --sleeve: 4.6rem;
+
+        margin-block: 0.5rem 0.6rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .piece,
+    .disc,
+    .scroll span {
+        animation: none;
+    }
+
+    .tile,
+    .word,
+    .word::after,
     .primary,
     .arrow {
         transition: none;
-    }
-
-    .word svg {
-        animation: none;
     }
 }

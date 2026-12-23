@@ -1,4 +1,4 @@
-/* Tabler Icons "headphones", "code" and "book-2" (MIT) — https://tabler.io/icons */
+/* Tabler Icons "headphones", "code" and "file-text" (MIT) — https://tabler.io/icons */
 
 export function HeadphonesIcon() {
     return (
@@ -20,14 +20,14 @@ export function CodeIcon() {
     );
 }
 
-export function BookIcon() {
+export function PageIcon() {
     return (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
-            <path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
-            <path d="M3 6l0 13" />
-            <path d="M12 6l0 13" />
-            <path d="M21 6l0 13" />
+            <path d="M14 3v4a1 1 0 0 0 1 1h4" />
+            <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" />
+            <path d="M9 9l1 0" />
+            <path d="M9 13l6 0" />
+            <path d="M9 17l6 0" />
         </svg>
     );
 }

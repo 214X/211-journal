@@ -38,6 +38,7 @@ const inter = Inter({
 const bricolage = Bricolage_Grotesque({
     variable: "--font-bricolage",
     subsets: ["latin", "latin-ext"],
+    axes: ["wdth"],   // the narrow letters of the home page's title on phones
     display: "swap",
 });
 // ----- FONTS ENDS ------------------------------------------------
