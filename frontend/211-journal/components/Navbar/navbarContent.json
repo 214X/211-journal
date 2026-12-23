@@ -3,12 +3,20 @@
         "home": "Ana Sayfa",
         "blogs": "Bloglar",
         "gallery": "Galeri",
-        "contact": "İletişim"
+        "contact": "Merhaba de!",
+        "theme": "Tema",
+        "language": "Dil",
+        "menu": "Menüyü aç",
+        "close": "Menüyü kapat"
     },
     "en": {
         "home": "Home",
         "blogs": "Blogs",
         "gallery": "Gallery",
-        "contact": "Contact"
+        "contact": "Say hi!",
+        "theme": "Theme",
+        "language": "Language",
+        "menu": "Open the menu",
+        "close": "Close the menu"
     }
 }

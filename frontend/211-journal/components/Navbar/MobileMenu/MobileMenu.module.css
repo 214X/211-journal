@@ -1,0 +1,324 @@
+/* Up to 1149px, where the navbar has no room: a round button at the bottom right. The menu covers the whole
+   screen, showing through a soft-edged circle that grows out of the button. */
+
+/* registered, so the circle's radius can be animated */
+@property --menu-radius {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+.menu {
+    --menu-side:   24px;   /* from the left and right edges */
+    --menu-bottom: 36px;   /* from the bottom edge to the button */
+    --menu-button: 56px;
+
+    --menu-text:   #fbeeee;
+    --menu-red:    #ff9d93;   /* light red: the open page and "Journal" */
+
+    position: relative;
+    z-index: 7;   /* above the page, below an open album (8), which has its own close button */
+}
+
+@media (min-width: 1150px) {
+    .menu {
+        display: none;
+    }
+}
+
+/* -------------------------------------
+    BUTTON
+------------------------------------- */
+.toggle {
+    position: fixed;
+    z-index: 1;   /* above the panel */
+    right: var(--menu-side);
+    bottom: var(--menu-bottom);
+
+    display: grid;
+    place-items: center;
+    width: var(--menu-button);
+    height: var(--menu-button);
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--foreground);
+    color: var(--background);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 400ms 100ms, color 400ms 100ms, scale 200ms;
+}
+
+.toggle:active {
+    scale: 0.92;
+}
+
+.menu[data-open] .toggle {
+    background: var(--menu-text);
+    color: var(--accent);
+}
+
+/* two lines that turn into a cross */
+.toggle span {
+    grid-area: 1 / 1;
+    width: 22px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 450ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.toggle span:first-child { transform: translateY(-4px); }
+.toggle span:last-child  { transform: translateY(4px); }
+
+.menu[data-open] .toggle span:first-child { transform: rotate(45deg); }
+.menu[data-open] .toggle span:last-child  { transform: rotate(-45deg); }
+
+/* -------------------------------------
+    PANEL
+------------------------------------- */
+.panel {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 30px var(--menu-side) 0;
+    overflow: hidden auto;   /* the names slide in and out sideways */
+    overscroll-behavior: contain;
+    background: var(--accent);
+    color: var(--menu-text);
+
+    /* the circle, centered on the button */
+    --menu-radius: 0px;
+    --menu-circle: radial-gradient(
+        circle at calc(100% - var(--menu-side) - var(--menu-button) / 2) calc(100% - var(--menu-bottom) - var(--menu-button) / 2),
+        #000 calc(var(--menu-radius) - 90px),
+        transparent var(--menu-radius)
+    );
+    -webkit-mask-image: var(--menu-circle);
+    mask-image: var(--menu-circle);
+
+    visibility: hidden;
+    transition: --menu-radius 500ms cubic-bezier(0.4, 0, 0.4, 1), visibility 0s 500ms;
+}
+
+.menu[data-open] .panel {
+    --menu-radius: calc(100vh + 100vw);   /* past the farthest corner */
+    visibility: visible;
+    transition: --menu-radius 800ms cubic-bezier(0.45, 0, 0.4, 1), visibility 0s;
+}
+
+/* the same two lines as the home page's title */
+.logo {
+    font-family: var(--font-display);
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 0.93;
+    letter-spacing: -0.035em;
+}
+
+.logo em {
+    display: block;
+    padding-left: 0.55em;
+    color: var(--menu-red);
+}
+
+/* -------------------------------------
+    LINKS
+------------------------------------- */
+.links {
+    margin-top: auto;
+    padding: 2rem 0 calc(var(--menu-bottom) + var(--menu-button) + 56px);
+}
+
+.link {
+    display: grid;
+    overflow: visible clip;   /* the icon and the name rise from below the bottom edge */
+
+    font-family: var(--font-display);
+    /* the same in both languages: as large as the longest name, "Merhaba de!", allows
+       (with its icon it is about 6.6em wide), and never too large for four rows on a low screen */
+    font-size: min(
+        (100vw - var(--menu-side) * 2) / 6.75,
+        (100vh - 150px) / 5.2,
+        72px
+    );
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.05em;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* a phone on its side: the logo moves to the right, the links use the whole height */
+@media (min-width: 501px) and (max-height: 700px) {
+    .logo {
+        position: absolute;
+        top: 30px;
+        right: var(--menu-side);
+    }
+
+    .links {
+        padding: 0 0 calc(var(--menu-bottom) + var(--menu-button) + 16px);
+    }
+}
+
+/* the icon and the name; two of these share the link while the language changes */
+.row {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: 0.74em 1fr;
+    column-gap: 0.24em;
+    align-items: center;
+    padding: 0 0 0.1em 0.04em;
+}
+
+.link svg {
+    width: 0.66em;
+    height: 0.66em;
+    margin-top: 0.1em;
+    scale: 1;
+}
+
+.link[aria-current="page"] {
+    color: var(--menu-red);
+}
+
+.link[aria-current="page"] .name {
+    font-style: italic;
+}
+
+/* the new language comes in from the left and pushes the old one out to the right, row by row */
+.leaving {
+    opacity: 0;   /* once it has gone */
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .leaving,
+    .arriving {
+        animation: 600ms cubic-bezier(0.65, 0, 0.2, 1) calc(var(--i) * 45ms) backwards;
+    }
+
+    .leaving  { animation-name: leave; }
+    .arriving { animation-name: arrive; }
+}
+
+@keyframes leave {
+    from { opacity: 1; transform: none; }
+    to   { opacity: 1; transform: translateX(100vw); }
+}
+
+@keyframes arrive {
+    from { transform: translateX(-100vw); }
+}
+
+/* -------------------------------------
+    THEME AND LANGUAGE
+    Both options are always in sight; the chosen one is filled.
+------------------------------------- */
+.switches {
+    position: absolute;
+    left: var(--menu-side);
+    bottom: calc(var(--menu-bottom) + 2px);   /* 4px lower than the button: centered on it */
+    display: flex;
+    gap: 10px;
+}
+
+.switch {
+    display: flex;
+    padding: 4px;
+    border: 0;
+    border-radius: 26px;
+    background: rgb(60 0 0 / 0.42);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.switch span {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffc9c3;
+    transition: background-color 300ms, color 300ms;
+}
+
+.switch svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* the theme is read from the page, which knows it before React does */
+.switch span[data-chosen],
+:global([data-theme="light"]) .switch span[data-option="light"],
+:global([data-theme="dark"]) .switch span[data-option="dark"] {
+    background: var(--menu-text);
+    color: var(--accent);
+}
+
+.link:focus-visible,
+.switch:focus-visible {
+    outline: 2px solid var(--menu-text);
+    outline-offset: 2px;
+}
+
+.toggle:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+.menu[data-open] .toggle:focus-visible {
+    outline-color: var(--menu-text);
+}
+
+/* -------------------------------------
+    ENTRANCE
+------------------------------------- */
+.logo,
+.switches {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 200ms, transform 200ms;
+}
+
+.link svg,
+.name {
+    transform: translateY(125%);
+    transition: transform 300ms;
+}
+
+.menu[data-open] :is(.logo, .switches) {
+    opacity: 1;
+    transform: none;
+    transition: opacity 500ms 300ms, transform 700ms cubic-bezier(0.16, 1, 0.3, 1) 300ms;
+}
+
+.menu[data-open] .switches {
+    transition-delay: 600ms;
+}
+
+.menu[data-open] .link :is(svg, .name) {
+    transform: none;
+    transition: transform 750ms cubic-bezier(0.16, 1, 0.3, 1) calc(220ms + var(--i) * 60ms), scale 300ms ease-out;
+}
+
+.menu[data-open] .link .name {
+    transition-delay: calc(250ms + var(--i) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toggle,
+    .toggle span,
+    .switch span,
+    .menu .panel,
+    .menu .logo,
+    .menu .switches,
+    .menu .link svg,
+    .menu .link .name,
+    .menu[data-open] .panel,
+    .menu[data-open] :is(.logo, .switches),
+    .menu[data-open] .link :is(svg, .name) {
+        transition: none;
+    }
+}

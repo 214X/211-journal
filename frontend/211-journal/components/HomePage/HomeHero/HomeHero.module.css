@@ -10,7 +10,7 @@
     min-height: 100svh;
     max-width: 1240px;
     margin-inline: auto;
-    padding: 0.75rem 1.5rem 7rem;   /* bottom: clear the fixed navbar */
+    padding: 0.75rem 1.5rem 2rem;
 
     display: grid;
     align-content: center;
@@ -150,7 +150,7 @@
     outline-offset: 4px;
 }
 
-/* ---------- mobile: fit the whole hero above the navbar on any screen size ----------
+/* ---------- mobile: fit the whole hero on any screen size ----------
    Order on mobile: name, logo, text, then the deck, then the two links.
    .text is "display: contents" here, so its children sit directly in this column and the
    deck can go between the text and the links (the markup stays the same as on desktop).
@@ -169,7 +169,7 @@
         flex-direction: column;
         gap: 0;
         padding-top: 2rem;   /* the name opens the page, so it gets air above it */
-        padding-bottom: 6rem;   /* the fixed navbar sits here */
+        padding-bottom: 2rem;
     }
 
     .text {
@@ -211,6 +211,13 @@
     .actions {
         order: 2;
         margin-top: 0;
+    }
+}
+
+/* the links stay clear of the menu button at the bottom right (wider, the column is far from it) */
+@media (max-width: 620px) {
+    .actions {
+        padding-right: 4.5rem;
     }
 }
 
@@ -293,6 +300,14 @@
 
     .ps {
         font-size: 1.1rem;
+    }
+}
+
+/* the navbar is a column on the left here: clear it and its labels.
+   The extra room fades out once the hero is centered away from it. */
+@media (min-width: 1150px) {
+    .container {
+        padding-left: max(3rem, var(--content-gutter) - max(0px, (100vw - 1364px) / 2));
     }
 }
 

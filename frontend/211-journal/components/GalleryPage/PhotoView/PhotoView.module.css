@@ -5,7 +5,7 @@
     z-index: 10;
     display: flex;
     flex-direction: column;
-    padding: 1.5rem var(--content-gutter) 6rem;   /* bottom: room for the navbar */
+    padding: 1.5rem var(--content-gutter);
     background: color-mix(in srgb, var(--background) 90%, transparent);
     /* -webkit- first: the CSS build keeps only the last of the two, and it must be the standard one */
     -webkit-backdrop-filter: blur(14px);

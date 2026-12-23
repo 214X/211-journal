@@ -1,0 +1,46 @@
+.icon {
+    width: 20px;
+    height: 20px;
+}
+
+.disc,
+.rays,
+.bite {
+    transition: transform 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.disc,
+.rays {
+    transform-origin: 16px 16px;
+}
+
+.rays {
+    transition: opacity 350ms, transform 500ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* light theme: the circle that makes the crescent waits outside */
+.bite {
+    transform: translate(20px, -20px);
+    transition-duration: 400ms;
+}
+
+:global([data-theme="dark"]) .disc {
+    transform: scale(1.5);
+}
+
+:global([data-theme="dark"]) .rays {
+    opacity: 0;
+    transform: scale(0.8) rotate(0.5turn);
+}
+
+:global([data-theme="dark"]) .bite {
+    transform: translate(-5px, 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .disc,
+    .rays,
+    .bite {
+        transition: none;
+    }
+}

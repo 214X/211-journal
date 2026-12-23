@@ -1,0 +1,32 @@
+.icon {
+    width: 20.4px;
+    height: 12.24px;
+    overflow: hidden;
+}
+
+.other {
+    transform: translateY(17px);
+}
+
+/* the letters roll over to the other language one after the other, then back */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .animated:hover .current {
+        animation: leave 1200ms cubic-bezier(0.5, 0, 0.2, 1);
+    }
+
+    .animated:hover .other {
+        animation: arrive 1200ms cubic-bezier(0.5, 0, 0.2, 1);
+    }
+
+    .animated:hover g:last-child path {
+        animation-delay: 90ms;
+    }
+}
+
+@keyframes leave {
+    30%, 70% { transform: translateY(-17px); }
+}
+
+@keyframes arrive {
+    30%, 70% { transform: none; }
+}

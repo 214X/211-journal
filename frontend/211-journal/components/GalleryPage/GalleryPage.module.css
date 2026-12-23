@@ -1,7 +1,7 @@
 .galleryPageWrapper {
     width: min(100% - var(--content-gutter) * 2, var(--content-width));
     margin-inline: auto;
-    padding-block: 4rem 8rem;   /* bottom: room for the navbar */
+    padding-block: 4rem;
 }
 
 .title {

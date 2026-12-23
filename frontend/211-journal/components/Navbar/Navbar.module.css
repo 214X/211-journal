@@ -1,86 +1,323 @@
+/* A column fixed on the left, from 1150px up. Below that there is no room for it next to
+   the page: it is hidden and MobileMenu takes its place. */
 .navbar {
-    position: fixed;
-    z-index: 10;   /* stay above positioned page content like the hero photo */
-    bottom: 1rem;
-    left: 0;
-    right: 0;
-    margin-inline: auto;
-    width: fit-content;
-    max-width: calc(100% - 2rem);   /* keep a 1rem gap to the screen edges, same as the bottom */
+    --nav-item:       color-mix(in oklab, oklch(60% 0.015 20) 85%, var(--background));   /* opaque: the parts of an icon overlap */
+    --nav-item-hover: oklch(42% 0.015 20);
+    --nav-label:      oklch(50% 0.015 20 / 0.9);
+    --nav-group:      oklch(80% 0.02 20 / 0.35);
 
+    position: fixed;
+    z-index: 10;   /* above the open album, so the links stay usable there */
+    top: 9.5rem;
+    left: 3vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+@media (max-width: 1149px) {
+    .navbar {
+        display: none;
+    }
+}
+
+:global([data-theme="dark"]) .navbar {
+    --nav-item:       color-mix(in oklab, oklch(75% 0.015 20) 85%, var(--background));
+    --nav-item-hover: oklch(95% 0.01 20);
+    --nav-label:      oklch(77% 0.015 20 / 0.7);
+    --nav-group:      oklch(30% 0.015 20 / 0.5);
+}
+
+/* -------------------------------------
+    LINKS
+------------------------------------- */
+.links {
+    display: flex;
+    flex-direction: column;
+    padding: 1px;
+    border-radius: 16px;
+    transition: background-color 500ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.link {
+    position: relative;
     display: flex;
     align-items: center;
-    border-radius: 999px;
-
-    /* fluid on narrow screens: shrinks with the screen width, back to today's sizes from ~640px up */
-    gap: clamp(0.5rem, 2.5vw, 1rem);
-    padding: 0.75rem clamp(0.75rem, 4vw, 1.25rem);
-    font-size: clamp(0.875rem, 3.8vw, 1rem);
-
-    /*--- liquid glass values ---*/
-    --glass-tint:      color-mix(in srgb, var(--surface) 30%, transparent);
-    --glass-filter:    blur(5px) saturate(160%);
-    --glass-sheen:     rgb(255 255 255 / 0.35);
-    --glass-border:    rgb(0 0 0 / 0.08);
-    --glass-highlight: rgb(255 255 255 / 0.8);
-    --glass-shadow:    rgb(20 20 30 / 0.12);
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    color: var(--nav-item);
+    -webkit-tap-highlight-color: transparent;
 }
 
-/*--- liquid glass: dark theme values ---*/
-:global([data-theme="dark"]) .navbar {
-    --glass-sheen:     rgb(255 255 255 / 0.06);
-    --glass-border:    rgb(255 255 255 / 0.1);
-    --glass-highlight: rgb(255 255 255 / 0.14);
-    --glass-shadow:    rgb(0 0 0 / 0.45);
+.link[aria-current="page"] {
+    color: var(--accent);
 }
 
-/*--- liquid glass surface ---*/
-.navbar::before {
+/* the white tile: appears at once on the new page, shrinks away from the old one */
+.link::before {
     content: "";
     position: absolute;
-    inset: 0;                  /* stretch to the navbar's edges */
-    z-index: -1;               /* behind the links, still inside the navbar */
-    border-radius: inherit;
-
-    background:
-        linear-gradient(to bottom, var(--glass-sheen), transparent 60%),
-        var(--glass-tint);
-    -webkit-backdrop-filter: var(--glass-filter);   /* older Safari */
-    backdrop-filter: var(--glass-filter);
-
-    border: 1px solid var(--glass-border);
-    box-shadow:
-        inset 0 1px 0 var(--glass-highlight),   /* upper border (shining) */
-        0 1px 2px var(--glass-shadow),          /* tight contact shadow */
-        0 10px 30px var(--glass-shadow);        /* soft ambient shadow */
+    inset: 4px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 180ms ease-in-out, transform 180ms ease-in-out;
 }
 
-/* No blur support, or the user asked the OS for less transparency -> solid surface */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .navbar {
-        --glass-tint: var(--surface);
+.link[aria-current="page"]::before {
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+
+@supports (corner-shape: squircle) {
+    .links {
+        border-radius: 40px;
+        corner-shape: squircle;
+    }
+
+    .link,
+    .link::before {
+        border-radius: 40px;
+        corner-shape: squircle;
     }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-    .navbar {
-        --glass-tint: var(--surface);
-        --glass-filter: none;
-    }
+.icon {
+    position: relative;   /* in front of the tile */
+    width: 24px;
+    height: 24px;
+    overflow: visible;
+    scale: 0.85;
+    transition: scale 300ms ease-out;
 }
 
-/* a label never breaks into two lines ("Ana Sayfa") */
-.navbar a {
+/* -------------------------------------
+    THEME AND LANGUAGE
+------------------------------------- */
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: color-mix(in srgb, var(--nav-item) 70%, transparent);
+    -webkit-tap-highlight-color: transparent;
+    transition: color 200ms ease-out, scale 200ms ease-out;
+}
+
+.link:focus-visible,
+.button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+}
+
+/* -------------------------------------
+    LABELS
+    Always there for screen readers, shown next to the icon on hover and keyboard focus.
+------------------------------------- */
+.label {
+    position: absolute;
+    top: 50%;
+    left: 77px;
+    translate: 0 -50%;
+
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.5;
     white-space: nowrap;
+    color: var(--nav-label);
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.active {
-    font-weight: 700;
+/* the buttons are narrower: this puts their labels in line with the links' */
+.button .label {
+    left: 67px;
 }
 
-.divider {
-    width: 1px;
-    height: 1.25rem;
-    /* Derived from foreground so it's visible on the glass in both themes */
-    background: color-mix(in srgb, var(--foreground) 20%, transparent);
+.link:focus-visible .label,
+.button:focus-visible .label {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .links:hover {
+        background: var(--nav-group);
+    }
+
+    .link:hover .label,
+    .button:hover .label {
+        opacity: 1;
+    }
+
+    .link:not([aria-current="page"]):hover,
+    .button:hover {
+        color: var(--nav-item-hover);
+    }
+
+    .link:hover .icon {
+        scale: 0.92;
+    }
+
+    .button:hover {
+        scale: 1.05;
+    }
+}
+
+/* -------------------------------------
+    ICON ANIMATIONS
+------------------------------------- */
+.chimney,
+.door,
+.shutterButton,
+.viewfinder,
+.shutter {
+    transform-box: fill-box;
+}
+
+.door {
+    transform-origin: left;
+    transform: scaleX(0);
+}
+
+.shutter {
+    transform-origin: bottom;
+}
+
+.viewfinder {
+    opacity: 0;
+}
+
+.textLine {
+    stroke-dasharray: 1 2;
+}
+
+/* the open page's own icon stays still */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    /* home: the door closes and opens, and the chimney dips onto the roof */
+    .home:not([aria-current="page"]):hover .door {
+        animation: door 540ms ease-in-out;
+    }
+
+    .home:not([aria-current="page"]):hover .chimney {
+        animation: dip 540ms ease-in-out;
+    }
+
+    /* blogs: the lines are written one after the other */
+    .blogs:not([aria-current="page"]):hover .textLine {
+        animation: write 420ms ease-out backwards;
+    }
+
+    .blogs:not([aria-current="page"]):hover .textLine:nth-child(2) {
+        animation-delay: 200ms;
+    }
+
+    .blogs:not([aria-current="page"]):hover .textLine:nth-child(3) {
+        animation-delay: 400ms;
+    }
+
+    /* contact: the characters of "Hi!" jump one after the other */
+    .contact:not([aria-current="page"]):hover .letter {
+        animation: jump 520ms ease-in-out;
+    }
+
+    .contact:not([aria-current="page"]):hover .letter:nth-child(2) {
+        animation-delay: 110ms;
+    }
+
+    .contact:not([aria-current="page"]):hover .letter:nth-child(3) {
+        animation-delay: 220ms;
+    }
+
+    /* gallery: the button is pressed, the shutter closes and opens, the viewfinder blinks */
+    .gallery:not([aria-current="page"]):hover .shutterButton {
+        animation: press 560ms linear;
+    }
+
+    .gallery:not([aria-current="page"]):hover .shutter {
+        animation: shutter 560ms linear;
+    }
+
+    .gallery:not([aria-current="page"]):hover .viewfinder {
+        animation: blink 560ms linear;
+    }
+}
+
+/* the mobile menu: every icon at once, the open page's too (MobileMenu.tsx sets the class) */
+@media (prefers-reduced-motion: no-preference) {
+    .playing a .icon                  { scale: 1.07; }
+    .playing .door                    { animation: door 540ms ease-in-out; }
+    .playing .chimney                 { animation: dip 540ms ease-in-out; }
+    .playing .textLine                { animation: write 420ms ease-out backwards; }
+    .playing .textLine:nth-child(2)   { animation-delay: 200ms; }
+    .playing .textLine:nth-child(3)   { animation-delay: 400ms; }
+    .playing .letter                  { animation: jump 520ms ease-in-out; }
+    .playing .letter:nth-child(2)     { animation-delay: 110ms; }
+    .playing .letter:nth-child(3)     { animation-delay: 220ms; }
+    .playing .shutterButton           { animation: press 560ms linear; }
+    .playing .shutter                 { animation: shutter 560ms linear; }
+    .playing .viewfinder              { animation: blink 560ms linear; }
+}
+
+@keyframes door {
+    0%, 100% { transform: scaleX(0); }
+    40%, 55% { transform: scaleX(1); }
+}
+
+@keyframes dip {
+    0%, 100% { transform: none; }
+    40%, 55% { transform: translateY(1.6px); }
+}
+
+@keyframes write {
+    from { stroke-dashoffset: 1.12; }   /* a little over 1, so the round end is hidden too */
+    to   { stroke-dashoffset: 0; }
+}
+
+@keyframes jump {
+    40% { transform: translateY(-2.2px); }
+}
+
+@keyframes press {
+    0%, 100% { transform: none; }
+    50%      { transform: translateY(1.6px); }
+}
+
+@keyframes shutter {
+    0%, 100% { transform: none; }
+    47%, 53% { transform: scaleY(0); }
+}
+
+@keyframes blink {
+    0%, 50%, 100% { opacity: 0; }
+    30%, 72%      { opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .links,
+    .link::before,
+    .icon,
+    .button,
+    .label {
+        transition: none;
+    }
 }

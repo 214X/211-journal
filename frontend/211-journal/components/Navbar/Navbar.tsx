@@ -6,7 +6,17 @@ import { getContent, Locale } from "@/i18n/getContent";
 import navbarContent from "./navbarContent.json";
 import styles from "./Navbar.module.css";
 
-import SettingsMenu from "./SettingsMenu/SettingsMenu";
+import ThemeButton from "./ThemeButton/ThemeButton";
+import LanguageButton from "./LanguageButton/LanguageButton";
+import MobileMenu from "./MobileMenu/MobileMenu";
+import { BlogsIcon, ContactIcon, GalleryIcon, HomeIcon } from "./icons";
+
+const LINKS = [
+    { key: "home",    href: "/",        Icon: HomeIcon },
+    { key: "blogs",   href: "/blogs",   Icon: BlogsIcon },
+    { key: "gallery", href: "/gallery", Icon: GalleryIcon },
+    { key: "contact", href: "/contact", Icon: ContactIcon },
+] as const;
 
 export default function Navbar() {
     const pathname = usePathname();
@@ -14,37 +24,40 @@ export default function Navbar() {
     const locale = useLocale();
     const t = getContent(navbarContent, locale as Locale);
 
+    const isActive = (href: string) =>
+        pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+
     return (
-        <nav className={styles.navbar}>
-            <Link
-                href="/"
-                className={pathname === '/' ? styles.active : undefined}
-            >
-                {t.home}
-            </Link>
-            <Link
-                href="/blogs"
-                className={pathname === '/blogs' ? styles.active : undefined}
-            >
-                {t.blogs}
-            </Link>
-            <Link
-                href="/gallery"
-                className={pathname === '/gallery' ? styles.active : undefined}
-            >
-                {t.gallery}
-            </Link>
-            <Link
-                href="/contact"
-                className={pathname === '/contact' ? styles.active : undefined}
-            >
-                {t.contact}
-            </Link>
+        <>
+            <nav className={styles.navbar}>
+                <div className={styles.links}>
+                    {LINKS.map(({ key, href, Icon }) => (
+                        <Link
+                            key={key}
+                            href={href}
+                            className={`${styles.link} ${styles[key] ?? ""}`}
+                            aria-current={isActive(href) ? "page" : undefined}
+                        >
+                            <Icon />
+                            <span className={styles.label}>{t[key]}</span>
+                        </Link>
+                    ))}
+                </div>
 
-            {/* Decorative only, like the separator in the macOS dock */}
-            <span className={styles.divider} aria-hidden="true" />
+                <div className={styles.buttons}>
+                    <ThemeButton className={styles.button}>
+                        <span className={styles.label}>{t.theme}</span>
+                    </ThemeButton>
+                    <LanguageButton className={styles.button}>
+                        <span className={styles.label}>{t.language}</span>
+                    </LanguageButton>
+                </div>
+            </nav>
 
-            <SettingsMenu />
-        </nav>
+            {/* takes the place of the navbar above on screens too narrow for it */}
+            <MobileMenu
+                links={LINKS.map(({ key, href, Icon }) => ({ name: key, href, Icon, active: isActive(href) }))}
+            />
+        </>
     );
 }

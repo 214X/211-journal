@@ -36,6 +36,13 @@
   }
 }
 
+/* from here up the navbar is a fixed column on the left (see Navbar.module.css): keep the content clear of it and its labels */
+@media (min-width: 1150px) {
+  :root {
+    --content-gutter: calc(3vw + 10rem);
+  }
+}
+
 
 /* ============================================
     2. TOKENS — COLOR
@@ -166,4 +173,37 @@ body {
    and a component's own class can still override it. */
 p {
   max-inline-size: var(--measure);
+}
+
+
+/* ============================================
+    6. THEME CHANGE
+   ============================================ */
+/* The new theme shows through a soft-edged circle that grows out of the theme button.
+   revealTheme.ts sets the attribute and the --reveal-* values while it runs. */
+html[data-theme-reveal]::view-transition-old(root) {
+  animation: none;
+  z-index: -1;
+}
+
+html[data-theme-reveal]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-66 -66 132 132'%3E%3Cfilter id='b' x='-.5' y='-.5' width='2' height='2'%3E%3CfeGaussianBlur stdDeviation='5'/%3E%3C/filter%3E%3Ccircle r='33' filter='url(%23b)'/%3E%3C/svg%3E") no-repeat;
+  animation: theme-reveal 800ms ease-in-out both;
+}
+
+@keyframes theme-reveal {
+  from {
+    mask-position: var(--reveal-x) var(--reveal-y);
+    mask-size: 0px;
+  }
+  to {
+    mask-position: calc(var(--reveal-x) - var(--reveal-size) / 2) calc(var(--reveal-y) - var(--reveal-size) / 2);
+    mask-size: var(--reveal-size);
+  }
+}
+
+/* the page behind the circle's edge already has its final color */
+html[data-theme-reveal] body {
+  transition: none;
 }

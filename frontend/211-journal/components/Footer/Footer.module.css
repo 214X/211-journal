@@ -3,7 +3,7 @@
     width: min(100% - var(--content-gutter) * 2, var(--content-width));
     margin-inline: auto;
     margin-top: 3rem;
-    padding: 2.5rem var(--content-padding) 7rem;
+    padding: 2.5rem var(--content-padding) 4rem;
     border-top: 1px solid var(--border);
 
     /* same size as the about text */
