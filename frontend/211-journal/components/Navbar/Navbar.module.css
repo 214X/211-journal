@@ -262,9 +262,9 @@
     }
 }
 
-/* the mobile menu: every icon at once, the open page's too (MobileMenu.tsx sets the class) */
+/* the mobile menu: one icon at a time, the open page's too (MobileMenu.tsx sets the class, and knows these times) */
 @media (prefers-reduced-motion: no-preference) {
-    .playing a .icon                  { scale: 1.07; }
+    .playing .icon                    { scale: 1.07; }
     .playing .door                    { animation: door 540ms ease-in-out; }
     .playing .chimney                 { animation: dip 540ms ease-in-out; }
     .playing .textLine                { animation: write 420ms ease-out backwards; }

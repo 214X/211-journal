@@ -21,10 +21,16 @@ const SWITCH_TIME = 760;   // the names of the old language leaving, until the l
 
 const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
 
-/* the icons play their hover animations together, again and again while the menu is open (ms) */
+/* While the menu is open, the icons play their hover animations one after the other, again and again.
+   Each has the length of its animation in Navbar.module.css (ms). */
+const PLAY_ORDER = [
+    { name: "home", time: 540 },
+    { name: "blogs", time: 820 },
+    { name: "gallery", time: 560 },
+    { name: "contact", time: 740 },
+] as const;
 const FIRST_PLAY = 1300;   // once everything has arrived
-const PLAY_EVERY = 4000;
-const PLAY_TIME = 900;     // a little longer than the longest icon animation
+const PLAY_GAP = 1200;     // from the end of one to the start of the next
 
 /* Changing the language mounts the whole layout again. This lives outside the component,
    so the menu is still open afterwards. */
@@ -52,7 +58,7 @@ export default function MobileMenu({ links }: MobileMenuProps) {
         setOpen(false);
     }
 
-    const [playing, setPlaying] = useState(false);
+    const [playing, setPlaying] = useState<string | null>(null);   // the icon whose turn it is
     // The menu changes its language at once, by itself; the page follows when the names have moved
     const [language, setLanguage] = useState(locale);
     const [oldLanguage, setOldLanguage] = useState<string | null>(null);   // its names are on their way out
@@ -110,24 +116,28 @@ export default function MobileMenu({ links }: MobileMenuProps) {
         };
     }, [open]);
 
+    // they rest while a page is loading, so only its spinner moves
     useEffect(() => {
-        if (!open) return;
+        if (!open || target) return;
 
+        let turn = 0;
         const play = () => {
-            setPlaying(true);
-            timer = setTimeout(rest, PLAY_TIME);
+            const { name, time } = PLAY_ORDER[turn];
+            turn = (turn + 1) % PLAY_ORDER.length;
+            setPlaying(name);
+            timer = setTimeout(rest, time);
         };
         const rest = () => {
-            setPlaying(false);
-            timer = setTimeout(play, PLAY_EVERY - PLAY_TIME);
+            setPlaying(null);
+            timer = setTimeout(play, PLAY_GAP);
         };
         let timer = setTimeout(play, FIRST_PLAY);
 
         return () => {
             clearTimeout(timer);
-            setPlaying(false);
+            setPlaying(null);
         };
-    }, [open]);
+    }, [open, target]);
 
     // One after the other: the menu closes into its button, then the new theme grows out of it
     const toggleTheme = () => {
@@ -184,7 +194,7 @@ export default function MobileMenu({ links }: MobileMenuProps) {
 
             <span className={styles.circle} aria-hidden="true" />
 
-            <div ref={panelRef} id={panelId} className={`${styles.panel} ${playing ? navbarStyles.playing : ""}`} inert={!open}>
+            <div ref={panelRef} id={panelId} className={styles.panel} inert={!open}>
                 <p className={styles.logo}>211 <em>Journal</em></p>
 
                 <ul className={styles.links}>
@@ -192,8 +202,9 @@ export default function MobileMenu({ links }: MobileMenuProps) {
                         <li key={href}>
                             <Link
                                 href={href}
-                                className={styles.link}
+                                className={`${styles.link} ${playing === name ? navbarStyles.playing : ""}`}
                                 style={step(i)}
+                                aria-busy={target === href || undefined}
                                 aria-current={(target ? target === href : active) ? "page" : undefined}
                                 // only for a normal tap, not when it opens in a new tab
                                 onNavigate={() => {
@@ -209,7 +220,10 @@ export default function MobileMenu({ links }: MobileMenuProps) {
                                 )}
                                 <span key={language} className={`${styles.row} ${oldLanguage ? styles.arriving : ""}`}>
                                     <Icon />
-                                    <span className={styles.name}>{t[name]}</span>
+                                    <span className={styles.name}>
+                                        {t[name]}
+                                        {target === href && <span className={styles.spinner} aria-hidden="true" />}
+                                    </span>
                                 </span>
                             </Link>
                         </li>

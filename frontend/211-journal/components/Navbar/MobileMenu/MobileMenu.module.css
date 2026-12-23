@@ -196,6 +196,26 @@
     font-style: italic;
 }
 
+/* next to the name while its page is loading */
+.spinner {
+    position: absolute;   /* takes no room: "Merhaba de!" is almost as wide as the screen */
+    width: 0.28em;
+    height: 0.28em;
+    margin: 0.52em 0 0 0.16em;
+    border: 0.055em solid rgb(255 157 147 / 0.45);
+    border-top-color: var(--menu-text);
+    border-radius: 50%;
+    animation: spin 700ms linear infinite, appear 200ms 150ms backwards;   /* not at all when the page is there at once */
+}
+
+@keyframes spin {
+    to { rotate: 1turn; }
+}
+
+@keyframes appear {
+    from { opacity: 0; }
+}
+
 /* the new language comes in from the left and pushes the old one out to the right, row by row */
 .leaving {
     opacity: 0;   /* once it has gone */
@@ -295,6 +315,11 @@
 .name {
     transform: translateY(125%);
     transition: transform 0s 150ms;
+}
+
+/* the icon is smaller than its row, so it has further to go until all of it is out of sight */
+.link svg {
+    transform: translateY(200%);
 }
 
 /* everything waits until the circle is behind it */
