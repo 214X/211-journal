@@ -32,6 +32,7 @@
     LINKS
 ------------------------------------- */
 .links {
+    position: relative;
     display: flex;
     flex-direction: column;
     padding: 1px;
@@ -55,23 +56,19 @@
     color: var(--accent);
 }
 
-/* the white tile: appears at once on the new page, shrinks away from the old one */
-.link::before {
-    content: "";
+/* the white tile: slides to the open page's link and swings a little past it, like a spring
+   (the same spring as on paulstamatiou.com) */
+.tile {
     position: absolute;
-    inset: 4px;
+    top: 5px;
+    left: 5px;
+    width: 44px;
+    height: 44px;
     border-radius: 12px;
     background: #fff;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
-    opacity: 0;
-    transform: scale(0.85);
-    transition: opacity 180ms ease-in-out, transform 180ms ease-in-out;
-}
-
-.link[aria-current="page"]::before {
-    opacity: 1;
-    transform: none;
-    transition: none;
+    transform: translateY(calc(var(--place) * 52px));   /* 52px: the height of a .link */
+    transition: transform 525ms linear(0, 0.096, 0.299, 0.521, 0.715, 0.861, 0.958, 1.014, 1.04, 1.046, 1.041, 1.032, 1.021, 1.013, 1.006, 1.002, 0.999, 0.998, 0.998, 0.998, 1);
 }
 
 @supports (corner-shape: squircle) {
@@ -81,7 +78,7 @@
     }
 
     .link,
-    .link::before {
+    .tile {
         border-radius: 40px;
         corner-shape: squircle;
     }
@@ -119,7 +116,11 @@
     background: none;
     color: color-mix(in srgb, var(--nav-item) 70%, transparent);
     -webkit-tap-highlight-color: transparent;
-    transition: color 200ms ease-out, scale 200ms ease-out;
+    transition: color 200ms ease-out;
+}
+
+.button svg {
+    transition: scale 200ms ease-out;
 }
 
 .link:focus-visible,
@@ -149,9 +150,9 @@
     transition: opacity 300ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* the buttons are narrower: this puts their labels in line with the links' */
+/* the buttons are narrower: this keeps their labels as close to them as the links' are */
 .button .label {
-    left: 67px;
+    left: 57px;
 }
 
 .link:focus-visible .label,
@@ -178,7 +179,8 @@
         scale: 0.92;
     }
 
-    .button:hover {
+    /* only the icon grows, so the label keeps its size */
+    .button:hover svg {
         scale: 1.05;
     }
 }
@@ -314,9 +316,10 @@
 
 @media (prefers-reduced-motion: reduce) {
     .links,
-    .link::before,
+    .tile,
     .icon,
     .button,
+    .button svg,
     .label {
         transition: none;
     }

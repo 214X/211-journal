@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from "react";
 import { useLocale } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { getContent, Locale } from "@/i18n/getContent";
@@ -27,10 +28,14 @@ export default function Navbar() {
     const isActive = (href: string) =>
         pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
+    // the open page's place in the list; -1 on a page without a link here, such as /about
+    const place = LINKS.findIndex(({ href }) => isActive(href));
+
     return (
         <>
             <nav className={styles.navbar}>
                 <div className={styles.links}>
+                    {place !== -1 && <span className={styles.tile} style={{ "--place": place } as CSSProperties} />}
                     {LINKS.map(({ key, href, Icon }) => (
                         <Link
                             key={key}
