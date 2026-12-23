@@ -188,8 +188,9 @@ html[data-theme-reveal]::view-transition-old(root) {
 
 html[data-theme-reveal]::view-transition-new(root) {
   mix-blend-mode: normal;
-  /* a plain gradient: a blurred drawing would be blurred again for every frame */
-  mask: radial-gradient(closest-side, #000 53%, rgb(0 0 0 / 0.84) 65%, rgb(0 0 0 / 0.5) 77%, rgb(0 0 0 / 0.16) 88%, transparent) no-repeat;
+  /* The soft edge is a gradient inside the SVG. A blur filter there would be worked out again for
+     every frame, and Safari on iPhone stops drawing a CSS gradient that is this much larger than the screen. */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-66 -66 132 132'%3E%3CradialGradient id='g'%3E%3Cstop offset='.5'/%3E%3Cstop offset='.64' stop-opacity='.84'/%3E%3Cstop offset='.767' stop-opacity='.5'/%3E%3Cstop offset='.89' stop-opacity='.16'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/radialGradient%3E%3Ccircle r='43' fill='url(%23g)'/%3E%3C/svg%3E") no-repeat;
   animation: theme-reveal 800ms ease-in-out both;
 }
 
