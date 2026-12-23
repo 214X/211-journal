@@ -16,7 +16,7 @@ export function revealTheme(origin: HTMLElement, theme: "light" | "dark", applyT
     root.style.setProperty("--reveal-x", `${left + width / 2}px`);
     root.style.setProperty("--reveal-y", `${top + height / 2}px`);
     // far larger than the screen, because only the middle of the mask is fully opaque
-    root.style.setProperty("--reveal-size", `${Math.max(window.innerWidth, window.innerHeight) * 10}px`);
+    root.style.setProperty("--reveal-size", `${Math.max(window.innerWidth, window.innerHeight) * 6.5}px`);
     root.dataset.themeReveal = theme;
 
     const transition = document.startViewTransition(() => {

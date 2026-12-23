@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { useLocale } from "next-intl";
 import { useTheme } from "next-themes";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -16,7 +16,7 @@ type MobileMenuProps = {
 };
 
 /* ms; both match MobileMenu.module.css */
-const CLOSE_TIME = 500;    // the closing .panel
+const CLOSE_TIME = 500;    // the closing .circle
 const SWITCH_TIME = 760;   // the names of the old language leaving, until the last one has gone
 
 const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
@@ -43,6 +43,15 @@ export default function MobileMenu({ links }: MobileMenuProps) {
     const { resolvedTheme, setTheme } = useTheme();
 
     const [open, setOpen] = useState(() => keepOpen);
+    // The link just tapped. The menu stays open until its page is there, so the old one never shows again
+    const [target, setTarget] = useState<string | null>(null);
+    const [shownPath, setShownPath] = useState(pathname);
+    if (pathname !== shownPath) {
+        setShownPath(pathname);
+        setTarget(null);
+        setOpen(false);
+    }
+
     const [playing, setPlaying] = useState(false);
     // The menu changes its language at once, by itself; the page follows when the names have moved
     const [language, setLanguage] = useState(locale);
@@ -57,31 +66,26 @@ export default function MobileMenu({ links }: MobileMenuProps) {
         setKeepOpen(false);
     }, []);
 
-    // While open, the page behind does not scroll. A scrollbar that takes room (on a computer)
-    // stays where it is, because hiding it would shift the page: only the scrolling is blocked.
-    useLayoutEffect(() => {
+    // While open, the page behind does not scroll. Only the scrolling is blocked: with
+    // "overflow: hidden" the page would shift where a scrollbar takes room.
+    useEffect(() => {
         if (!open) return;
 
-        const root = document.documentElement;
-        if (window.innerWidth === root.clientWidth) {
-            root.style.overflow = "hidden";
-            return () => {
-                root.style.overflow = "";
-            };
-        }
-
-        const onWheel = (event: WheelEvent) => {
+        const onMove = (event: WheelEvent | TouchEvent) => {
             const panel = panelRef.current;
-            const panelScrolls = panel !== null && panel.scrollHeight > panel.clientHeight;   // on a very low window
-            if (!panelScrolls && !event.ctrlKey) event.preventDefault();   // ctrl: zoom
+            const panelScrolls = panel !== null && panel.scrollHeight > panel.clientHeight;   // on a very low screen
+            const zooms = "touches" in event ? event.touches.length > 1 : event.ctrlKey;
+            if (!panelScrolls && !zooms) event.preventDefault();
         };
         const onScrollKey = (event: KeyboardEvent) => {
             if (SCROLL_KEYS.includes(event.key)) event.preventDefault();
         };
-        document.addEventListener("wheel", onWheel, { passive: false });
+        document.addEventListener("wheel", onMove, { passive: false });
+        document.addEventListener("touchmove", onMove, { passive: false });
         document.addEventListener("keydown", onScrollKey);
         return () => {
-            document.removeEventListener("wheel", onWheel);
+            document.removeEventListener("wheel", onMove);
+            document.removeEventListener("touchmove", onMove);
             document.removeEventListener("keydown", onScrollKey);
         };
     }, [open]);
@@ -178,6 +182,8 @@ export default function MobileMenu({ links }: MobileMenuProps) {
                 <span />
             </button>
 
+            <span className={styles.circle} aria-hidden="true" />
+
             <div ref={panelRef} id={panelId} className={`${styles.panel} ${playing ? navbarStyles.playing : ""}`} inert={!open}>
                 <p className={styles.logo}>211 <em>Journal</em></p>
 
@@ -188,8 +194,12 @@ export default function MobileMenu({ links }: MobileMenuProps) {
                                 href={href}
                                 className={styles.link}
                                 style={step(i)}
-                                aria-current={active ? "page" : undefined}
-                                onClick={() => setOpen(false)}
+                                aria-current={(target ? target === href : active) ? "page" : undefined}
+                                // only for a normal tap, not when it opens in a new tab
+                                onNavigate={() => {
+                                    if (href === pathname) setOpen(false);
+                                    else setTarget(href);
+                                }}
                             >
                                 {oldLanguage && (
                                     <span key={oldLanguage} className={`${styles.row} ${styles.leaving}`} aria-hidden="true">
