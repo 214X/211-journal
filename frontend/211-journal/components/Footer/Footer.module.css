@@ -6,7 +6,6 @@
     padding: 2.5rem var(--content-padding) 4rem;
     border-top: 1px solid var(--border);
 
-    /* same size as the about text */
     font-size: 1rem;
     color: var(--foreground);
 }

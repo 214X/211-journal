@@ -56,7 +56,8 @@
 
 .aboutMeText {
     max-inline-size: none;   /* fills the column instead of stopping at --measure */
-    font-size: 1rem;
+    font-size: var(--text-body);
+    line-height: 1.6;
 }
 
 .aboutMeText + .aboutMeText {

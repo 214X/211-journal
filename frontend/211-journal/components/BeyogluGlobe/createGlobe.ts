@@ -252,7 +252,7 @@ export function createGlobe(canvas: HTMLCanvasElement, maps: Maps, labels: Label
         /** 1 when standing at a stop, gone soon after leaving it. */
         const at = (stop: number) => 1 - clamp(Math.abs(level - stop) * 6);
         const spot = (pointLon: number, pointLat: number) => project(toVector(pointLon, pointLat));
-        ctx.font = `11px ${css.fontFamily}`;
+        ctx.font = `13px ${css.fontFamily}`;
 
         // the marker beats on the globe and on Turkey's map
         const [x, y, facing] = project(place);
@@ -285,7 +285,7 @@ export function createGlobe(canvas: HTMLCanvasElement, maps: Maps, labels: Label
             ctx.lineTo(labelX + 8, labelY);
             ctx.stroke();
             write(title, labelX + 13, labelY + 3, red, alpha);
-            if (note) write(note, labelX + 13, labelY + 17, muted, alpha);
+            if (note) write(note, labelX + 13, labelY + 19, muted, alpha);
         };
         callout(front * at(0), labels.beyoglu, labels.coordinates);
         callout(at(1), labels.istanbul);
@@ -294,7 +294,7 @@ export function createGlobe(canvas: HTMLCanvasElement, maps: Maps, labels: Label
         // names of the waters
         ctx.textAlign = "center";
         const waters: [number, string, number, number][] = [
-            [1, labels.blackSea, 39.2, 42.4],
+            [1, labels.blackSea, 40.9, 42.1],
             [1, labels.mediterranean, 30.8, 35.4],
             [2, labels.blackSea, 29.25, 41.45],
             [2, labels.marmara, 28.5, 40.88],

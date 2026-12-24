@@ -109,7 +109,7 @@
        so the gap grows with the deck instead of being a fixed size. */
     margin-top: calc(6% + 0.8rem);
     text-align: center;
-    font-size: 0.95rem;
+    font-size: 1rem;
     color: var(--foreground-muted);
 
     /* one line even in a narrow deck; a very long caption ends in "…" */
@@ -120,23 +120,14 @@
 
 .fig {
     margin-right: 0.5rem;
-    font-size: 0.72rem;
+    font-size: 0.875rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     color: var(--foreground);
 }
 
-/* narrow deck: smaller texts, so the caption still fits on one line */
+/* narrow deck: a smaller note */
 @container (max-width: 300px) {
-    .caption {
-        font-size: 0.82rem;
-    }
-
-    .fig {
-        margin-right: 0.35rem;
-        font-size: 0.65rem;
-    }
-
     .note {
         font-size: 1.5rem;
     }
