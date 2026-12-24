@@ -1,22 +1,28 @@
 {
     "tr": {
-        "title": "İletişim",
-        "intro": "Benimle aşağıdaki kanallardan iletişime geçebilirsin.",
+        "greeting": "Selam bırak!",
+        "intro": "Bu platformlardan bana ulaşabilirsin.",
+        "copy": "Kopyala",
+        "copied": "Kopyalandı",
         "labels": {
             "email": "E-posta",
             "phone": "Telefon",
             "github": "GitHub",
-            "linkedin": "LinkedIn"
+            "linkedin": "LinkedIn",
+            "instagram": "Instagram"
         }
     },
     "en": {
-        "title": "Contact",
-        "intro": "You can reach me through the channels below.",
+        "greeting": "Say hi!",
+        "intro": "You can reach me on these platforms.",
+        "copy": "Copy",
+        "copied": "Copied",
         "labels": {
             "email": "Email",
             "phone": "Phone",
             "github": "GitHub",
-            "linkedin": "LinkedIn"
+            "linkedin": "LinkedIn",
+            "instagram": "Instagram"
         }
     }
 }
