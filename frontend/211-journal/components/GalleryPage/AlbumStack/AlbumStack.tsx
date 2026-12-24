@@ -1,15 +1,13 @@
 import Image from "next/image";
 import { getContent, Locale } from "@/i18n/getContent";
 import { formatDate } from "../formatDate";
+import { pileCards, ratioOf } from "../pileCards";
 import type { Album, Photo } from "../types";
 
 import styles from "./AlbumStack.module.css";
 
-// tilt of each card in the pile, top first; keep in sync with AlbumStack.module.css
-export const STACK_TILTS = [0, 3, -4];
-
 // width / height, read by the CSS: a landscape photo stays landscape, a portrait one portrait
-const ratio = ({ src }: Photo) => ({ "--ratio": src.width / src.height }) as React.CSSProperties;
+const ratio = (photo: Photo) => ({ "--ratio": ratioOf(photo) }) as React.CSSProperties;
 
 type AlbumStackProps = {
     album: Album;
@@ -23,25 +21,28 @@ type AlbumStackProps = {
 };
 
 export default function AlbumStack({ album, locale, photosLabel, eager = false, onOpen, stackRef }: AlbumStackProps) {
-    const cards = album.photos.slice(0, STACK_TILTS.length);
+    const cards = pileCards(album.photos);
+    const cover = album.photos[cards[0]];
 
     return (
         <figure className={styles.album}>
-            <div className={styles.stack} style={ratio(cards[0])} ref={stackRef}>
-                {cards.map((photo, i) => (
-                    <Image
+            <div className={styles.stack} style={ratio(cover)} ref={stackRef}>
+                {cards.map((index, i) => {
+                    const photo = album.photos[index];
+                    return <Image
                         key={photo.src.src}
                         src={photo.src}
                         // only the top photo is described; the ones behind are decoration
                         alt={i === 0 ? getContent(photo.alt, locale) : ""}
-                        sizes="(max-width: 560px) 70vw, 255px"
+                        sizes="(max-width: 640px) 70vw, 390px"
                         placeholder="blur"
                         loading={eager ? "eager" : "lazy"}
                         className={styles.card}
                         data-pos={i}
+                        data-index={index}   // AlbumView.tsx finds the photo's card by it
                         style={{ ...ratio(photo), zIndex: cards.length - i }}
-                    />
-                ))}
+                    />;
+                })}
             </div>
 
             <figcaption className={styles.meta}>

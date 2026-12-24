@@ -2,7 +2,7 @@
     position: relative;
     margin: 0;
     width: 100%;
-    max-width: 18.75rem;   /* never bigger than on a wide screen (~300px) */
+    max-width: 29rem;   /* never bigger than on a wide screen */
     container-type: inline-size;   /* the photos are sized by the album's width (cqi) */
     --card-shadow: rgb(20 20 30 / 0.22);
     --card-shadow-strong: rgb(20 20 30 / 0.38);
@@ -13,13 +13,13 @@
     --card-shadow-strong: rgb(0 0 0 / 0.8);
 }
 
-/* The pile is as big as its top photo. Like prints of one size, some turned sideways:
-   every photo keeps its own shape (--ratio) and their long sides are equal (--long).
-   85%: the rest of the width is the room between two piles. */
+/* Every photo keeps its own shape (--ratio). Portrait photos are all equally tall (--tall),
+   landscape ones all equally wide (--wide) and a bit shorter. The pile is as big as its cover. */
 .stack,
 .card {
-    --long: 85cqi;
-    width: calc(var(--long) * min(1, var(--ratio)));
+    --wide: 85cqi;
+    --tall: 74cqi;
+    width: min(var(--wide), var(--tall) * var(--ratio));
     aspect-ratio: var(--ratio);
 }
 
@@ -27,35 +27,36 @@
     position: relative;
 }
 
-/* every card sits on top of the others, centered, bottom edges together */
+/* the cards lie on one center point and spread from there */
 .card {
     position: absolute;
-    bottom: 0;
+    top: 50%;
     left: 50%;
-    translate: -50% 0;
+    translate: -50% -50%;
     height: auto;
-    max-width: none;   /* a landscape photo may be wider than the portrait one on top */
+    max-width: none;   /* a card may be a bit wider than the cover */
     border-radius: 4px;
     box-shadow: 0 1px 2px var(--card-shadow), 0 24px 50px -20px var(--card-shadow);
-    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s;
 }
 
-/* same tilt and muting as the home page's PhotoDeck, so the two read as one style */
+/* same muting as the home page's PhotoDeck, so the two read as one style */
 .card[data-pos="0"] {
     box-shadow: 0 2px 4px var(--card-shadow), 0 18px 40px -10px var(--card-shadow-strong);
 }
 .card[data-pos="1"] {
-    transform: rotate(3deg) translate(2.1%, 1.3%);
+    transform: rotate(4deg) translate(2%, -1%);
     filter: saturate(0.75) brightness(0.92);
 }
 .card[data-pos="2"] {
-    transform: rotate(-4deg) translate(-1.8%, 2.1%);
+    transform: rotate(-5deg) translate(-2%, 1%);
     filter: saturate(0.55) brightness(0.85);
 }
 
-/* hover: the pile loosens a little, a hint that it opens */
-.album:hover .card[data-pos="1"] { transform: rotate(5deg)  translate(3.3%, 1.7%); }
-.album:hover .card[data-pos="2"] { transform: rotate(-6deg) translate(-3%, 2.5%); }
+/* hover and keyboard focus: the pile loosens and its colors wake up, a hint that it opens */
+.album:is(:hover, :has(:focus-visible)) .card { filter: none; }
+.album:is(:hover, :has(:focus-visible)) .card[data-pos="1"] { transform: rotate(8deg) translate(5%, -2%); }
+.album:is(:hover, :has(:focus-visible)) .card[data-pos="2"] { transform: rotate(-9deg) translate(-5%, 2%); }
 
 .meta {
     /* the tilted cards poke out below the pile, so the gap grows with it */
@@ -64,13 +65,27 @@
 
 .title {
     font-family: var(--font-display);
-    font-size: var(--text-title);
+    font-size: min(8.6cqi, 2.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
     color: var(--foreground);
+    transition: color 0.2s;
+}
+
+/* Bricolage has no italic: the browser slants the upright letters */
+.album:is(:hover, :has(:focus-visible)) .title {
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: var(--accent-text);
 }
 
 .details {
-    margin-top: 0.25rem;
+    margin-top: 0.45rem;
+    font-family: var(--font-display);
     font-size: var(--text-small);
+    font-weight: 600;
     color: var(--foreground-muted);
 }
 
@@ -102,15 +117,11 @@
     border-radius: 6px;
 }
 
-/* keyboard focus loosens the pile like hover does */
-.album:focus-within .card[data-pos="1"] { transform: rotate(5deg)  translate(3.3%, 1.7%); }
-.album:focus-within .card[data-pos="2"] { transform: rotate(-6deg) translate(-3%, 2.5%); }
-
 /* One pile per row (phones): a pile as wide as the row is too big, 70% of it is enough.
    The album is already narrowed, so the photos fill it.
    Judged by the list's width, not the screen's, so it matches the grid exactly:
-   the list fits two piles from 35rem up (2 × 16rem + the 3rem gap). */
-@container albums (max-width: 34.99rem) {
+   the list fits two piles from 36rem up (2 × 16rem + the 4rem gap). */
+@container albums (max-width: 35.99rem) {
     .album {
         width: 70%;
         margin-inline: auto;   /* the pile and its title move together, centered in the row */
@@ -118,12 +129,14 @@
 
     .stack,
     .card {
-        --long: 100cqi;
+        --wide: 100cqi;
+        --tall: 87cqi;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .card {
+    .card,
+    .title {
         transition: none;
     }
 }

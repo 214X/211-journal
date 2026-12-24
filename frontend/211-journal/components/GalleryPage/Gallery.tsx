@@ -11,7 +11,7 @@ import { useAlbumParam, openAlbum, closeAlbum } from "./useAlbumParam";
 import galleryPageContent from "./galleryPageContent.json";
 import styles from "./GalleryPage.module.css";
 
-const EAGER_ALBUMS = 3;   // roughly the first row: loaded right away, the rest as you scroll
+const EAGER_ALBUMS = 2;   // the first row: loaded right away, the rest as you scroll
 
 export default function Gallery() {
     const locale = useLocale() as Locale;

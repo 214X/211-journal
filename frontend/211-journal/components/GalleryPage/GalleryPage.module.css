@@ -39,15 +39,15 @@
     color: var(--foreground-muted);
 }
 
-/* 3 piles on wide screens, fewer as the screen narrows, 1 on phones */
+/* 2 piles side by side, 1 on phones (40%: a third one never fits) */
 .albums {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, 40%)), 1fr));
     isolation: isolate;   /* the piles' z-indexes stay inside the list, under the navbar and the open album */
-    gap: 4rem 3rem;
+    gap: 4.5rem 4rem;
     align-items: end;   /* piles differ in height: their titles stay on one line */
 }
 

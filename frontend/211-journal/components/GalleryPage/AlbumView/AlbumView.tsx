@@ -4,7 +4,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { getContent, Locale } from "@/i18n/getContent";
 import { formatDate } from "../formatDate";
-import { STACK_TILTS } from "../AlbumStack/AlbumStack";
+import { arrangePhotos, toCss, type Arrangement } from "../arrangePhotos";
+import { ratioOf } from "../pileCards";
 import PhotoView from "../PhotoView/PhotoView";
 import type { Album, GalleryText } from "../types";
 
@@ -13,6 +14,10 @@ import styles from "./AlbumView.module.css";
 const DURATION = 550;    // ms; matches the .photo transition in AlbumView.module.css
 const STAGGER = 35;      // ms between one photo and the next
 const MAX_STAGGER = 8;   // photos after the 8th leave together, so a big album doesn't drag
+
+// width / height of a row of photos
+const WIDE_ROW = 3.4;
+const NARROW_ROW = 1.5;   // phones: one landscape photo or two portraits
 
 type AlbumViewProps = {
     album: Album | null;   // null: closed
@@ -110,6 +115,10 @@ export default function AlbumView({ album, locale, t, getStack, onClose }: Album
 
     if (!shown) return null;
 
+    const ratios = shown.photos.map(ratioOf);
+    const wide = arrangePhotos(ratios, WIDE_ROW);
+    const narrow = arrangePhotos(ratios, NARROW_ROW);
+
     return (
         <dialog
             ref={dialogRef}
@@ -140,9 +149,15 @@ export default function AlbumView({ album, locale, t, getStack, onClose }: Album
                     </button>
                 </header>
 
-                <ul className={styles.photos}>
+                <ul
+                    className={styles.photos}
+                    style={{
+                        "--wide-height": toCss(wide.height),
+                        "--narrow-height": toCss(narrow.height),
+                    } as React.CSSProperties}
+                >
                     {shown.photos.map((photo, i) => (
-                        <li key={photo.src.src} className={styles.photo} data-photo>
+                        <li key={photo.src.src} className={styles.photo} data-photo style={{ ...place("wide", wide, i), ...place("narrow", narrow, i) }}>
                             <button
                                 type="button"
                                 className={styles.thumb}
@@ -155,10 +170,14 @@ export default function AlbumView({ album, locale, t, getStack, onClose }: Album
                                     src={photo.src}
                                     alt={getContent(photo.alt, locale)}
                                     fill
-                                    sizes="(max-width: 600px) 50vw, 240px"
+                                    sizes={`(max-width: 40rem) ${Math.ceil(narrow.boxes[i].w.width * 100)}vw, ${Math.ceil(wide.boxes[i].w.width * 990)}px`}
                                     placeholder="blur"
                                     className={styles.image}
                                 />
+                                {/* hidden from screen readers: they get the photo's description here, the caption in the big view */}
+                                <span className={styles.caption} aria-hidden="true">
+                                    {getContent(photo.caption, locale)}
+                                </span>
                             </button>
                         </li>
                     ))}
@@ -177,6 +196,19 @@ export default function AlbumView({ album, locale, t, getStack, onClose }: Album
             )}
         </dialog>
     );
+}
+
+// ----- layout -----
+
+/** A photo's place as CSS variables: --wide-x, --wide-y… */
+function place(name: "wide" | "narrow", { boxes }: Arrangement, i: number) {
+    const { x, y, w, h } = boxes[i];
+    return {
+        [`--${name}-x`]: toCss(x),
+        [`--${name}-y`]: toCss(y),
+        [`--${name}-w`]: toCss(w),
+        [`--${name}-h`]: toCss(h),
+    } as React.CSSProperties;
 }
 
 // ----- page scroll -----
@@ -200,38 +232,38 @@ function photoElements(dialog: HTMLElement) {
 }
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const thumbOf = (photo: HTMLElement) => photo.querySelector("button")!;
+
+// a card's tilt right now, in degrees: a pile pointed at is looser than a resting one
+function tiltOf(card: HTMLElement) {
+    const { a, b } = new DOMMatrix(getComputedStyle(card).transform);
+    return Math.atan2(b, a) * 180 / Math.PI;
+}
+
 const delay = (i: number) => Math.min(i, MAX_STAGGER) * STAGGER;
 
-// Move every photo onto its card in the pile: same center, size, shape and tilt.
+// Move every photo onto its card in the pile: same center, size and tilt.
 // Photos past the pile's cards hide behind the top one.
 function pile(photos: HTMLElement[], stack: HTMLElement, animate: boolean) {
     const cards = [...stack.querySelectorAll<HTMLElement>("[data-pos]")];
 
     photos.forEach((el, i) => {
-        const card = cards[i] ?? cards[0];
+        const own = cards.find(card => card.dataset.index === String(i));   // its card, if the pile has one
+        const card = own ?? cards[0];
         const c = card.getBoundingClientRect();   // only its center: the tilt makes this box bigger than the card
         const r = el.getBoundingClientRect();
         const x = c.left + c.width / 2 - (r.left + r.width / 2);
         const y = c.top + c.height / 2 - (r.top + r.height / 2);
         const scale = card.offsetWidth / r.width;
-        const tilt = STACK_TILTS[i] ?? 0;
+        const tilt = own ? tiltOf(own) : 0;
         // closing: the last photos leave first, so the top of the pile lands last
         const wait = animate ? `${delay(photos.length - 1 - i)}ms` : "";
 
         el.style.transition = animate ? "" : "none";
         el.style.transitionDelay = wait;
         el.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${scale})`;
-        el.style.opacity = i < STACK_TILTS.length ? "1" : "0";
-        el.style.zIndex = String(photos.length - i);
-
-        // the grid crops to 4:5; on the pile the photo has its card's shape
-        const thumb = thumbOf(el);
-        const height = card.offsetHeight / scale;
-        thumb.style.transition = animate ? "" : "none";
-        thumb.style.transitionDelay = wait;
-        thumb.style.top = `${(r.height - height) / 2}px`;
-        thumb.style.height = `${height}px`;
+        el.style.opacity = own ? "1" : "0";
+        // the pile's cards in their own order, above all the others
+        el.style.zIndex = String(photos.length - i + (own ? photos.length * (cards.length - cards.indexOf(own)) : 0));
     });
 }
 
@@ -242,11 +274,5 @@ function spread(photos: HTMLElement[]) {
         el.style.transitionDelay = `${delay(i)}ms`;
         el.style.transform = "";
         el.style.opacity = "";
-
-        const thumb = thumbOf(el);
-        thumb.style.transition = "";
-        thumb.style.transitionDelay = `${delay(i)}ms`;
-        thumb.style.top = "";
-        thumb.style.height = "";
     });
 }

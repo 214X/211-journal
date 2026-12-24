@@ -47,6 +47,7 @@
 
 .content {
     position: relative;   /* above .backdrop */
+    container-type: inline-size;   /* the photos are placed by its width (cqi) */
     width: min(100% - var(--content-gutter) * 2, var(--content-width));
     margin-inline: auto;
     padding-block: 4rem;
@@ -71,12 +72,17 @@
 
 .title {
     font-family: var(--font-display);
-    font-size: var(--text-display);
+    font-size: min(9vw, 3.4rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
 }
 
 .details {
-    margin-top: 0.25rem;
+    margin-top: 0.6rem;
+    font-family: var(--font-display);
     font-size: var(--text-small);
+    font-weight: 600;
     color: var(--foreground-muted);
 }
 
@@ -106,21 +112,25 @@
     outline-offset: 4px;
 }
 
-/* the aligned grid; every photo is cropped to 4:5 here, whatever its own shape */
+/* The photos fill the width and keep their own shapes. arrangePhotos.ts works out every photo's
+   place, once for wide screens and once for phones. */
 .photos {
-    /* keeps the photos' z-index inside the grid, so none of them covers the big photo */
+    --gap: 0.6rem;
+    /* keeps the photos' z-index inside the list, so none of them covers the big photo */
     isolation: isolate;
+    position: relative;
+    height: var(--wide-height);
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-    gap: 1rem;
 }
 
 .photo {
-    position: relative;
-    aspect-ratio: 4 / 5;
+    position: absolute;
+    left: var(--wide-x);
+    top: var(--wide-y);
+    width: var(--wide-w);
+    height: var(--wide-h);
     transition:
         transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
         opacity 0.4s ease;
@@ -132,17 +142,9 @@
     box-shadow: 0 1px 2px var(--card-shadow), 0 16px 32px -16px var(--card-shadow);
 }
 
-/* The thumbnail button fills its grid cell. On the pile it takes the photo's own shape
-   (AlbumView.tsx), and turns into the 4:5 crop during the flight. */
 .thumb {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    transition:
-        top 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-        height 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+    inset: 0;
     padding: 0;
     border: 0;
     border-radius: 4px;
@@ -153,6 +155,46 @@
 .thumb:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 4px;
+}
+
+/* the caption shows on the photo pointed at */
+.caption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2.4rem 0.9rem 0.8rem;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.72));
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: start;
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.thumb:focus-visible .caption {
+    opacity: 1;
+}
+
+@media (hover: hover) {
+    .view[data-state="open"] .thumb:hover .caption {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 40rem) {
+    .photos {
+        height: var(--narrow-height);
+    }
+
+    .photo {
+        left: var(--narrow-x);
+        top: var(--narrow-y);
+        width: var(--narrow-w);
+        height: var(--narrow-h);
+    }
 }
 
 /* very narrow screens: "Close" leaves the album's info more room */
@@ -166,7 +208,7 @@
     .backdrop,
     .header,
     .photo,
-    .thumb {
+    .caption {
         transition: none;
     }
 }
