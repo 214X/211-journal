@@ -92,11 +92,47 @@
     align-items: center;
 }
 
+/* a sheet of glass: the dots show through it, blurred */
 .hold {
+    --glass-tint:      rgb(255 255 255 / 0.5);
+    --glass-filter:    blur(9px) saturate(160%);
+    --glass-sheen:     rgb(255 255 255 / 0.4);
+    --glass-border:    rgb(0 0 0 / 0.07);
+    --glass-highlight: rgb(255 255 255 / 0.85);
+    --glass-shadow:    rgb(20 20 30 / 0.09);
+
     width: 100%;
-    background: var(--card);
+    background: linear-gradient(to bottom, var(--glass-sheen), transparent 60%), var(--glass-tint);
+    -webkit-backdrop-filter: var(--glass-filter);   /* older Safari */
+    backdrop-filter: var(--glass-filter);
+    border: 1px solid var(--glass-border);
     border-radius: 24px;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    box-shadow:
+        inset 0 1px 0 var(--glass-highlight),   /* the shining upper edge */
+        0 1px 2px var(--glass-shadow),
+        0 10px 30px var(--glass-shadow);
+}
+
+:global([data-theme="dark"]) .hold {
+    --glass-tint:      rgb(41 36 36 / 0.5);
+    --glass-sheen:     rgb(255 255 255 / 0.06);
+    --glass-border:    rgb(255 255 255 / 0.1);
+    --glass-highlight: rgb(255 255 255 / 0.14);
+    --glass-shadow:    rgb(0 0 0 / 0.35);
+}
+
+/* a solid card where the blur is missing or the visitor prefers less transparency */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .hero .hold {
+        --glass-tint: var(--card);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .hero .hold {
+        --glass-tint: var(--card);
+        --glass-filter: none;
+    }
 }
 
 /* the record on the left when there is one, three lines of text, and an arrow when it leads somewhere */
@@ -152,7 +188,7 @@ a.piece:hover .name {
 .text {
     font-size: 0.9rem;
     line-height: 1.4;
-    color: var(--foreground-muted);
+    color: color-mix(in srgb, var(--foreground) 75%, transparent);   /* stronger than the muted color: dark dots can be behind the glass */
 }
 
 /* only the arrow shows; the words stay for screen readers */
@@ -422,6 +458,8 @@ a:hover > .open .arrow {
 /* ----- the last line ----- */
 .foot {
     order: 4;
+    position: relative;
+    bottom: 1.25rem;   /* a little higher, without moving anything above it */
     display: flex;
     justify-content: center;
     align-items: flex-end;
@@ -645,8 +683,6 @@ a:hover > .open .arrow {
     .foot {
         grid-column: 1 / -1;
         grid-row: 4;
-        position: relative;
-        bottom: 1.25rem;   /* a little higher, without moving the picture above it */
         min-height: 0;
         pointer-events: none;
     }
