@@ -21,8 +21,8 @@
         },
         "blog": {
             "kind": "Blog",
-            "title": "İlk yazı yolda",
-            "text": "Sayfası henüz hazır değil",
+            "title": "211 Journal’ı neden açtım?",
+            "text": "İlk yazı",
             "link": "Bloglara git"
         }
     },
@@ -48,8 +48,8 @@
         },
         "blog": {
             "kind": "Blog",
-            "title": "First post on its way",
-            "text": "The page isn't ready yet",
+            "title": "Why did I start 211 Journal?",
+            "text": "The first post",
             "link": "Go to the blogs"
         }
     }
