@@ -76,19 +76,39 @@
     transition: none;
 }
 
-/* ---------- caption row ---------- */
-.bar {
-    /* The tilted cards behind poke out below the deck by about 6% of its width,
-       so the gap grows with the deck instead of being a fixed size. */
-    margin-top: calc(6% + 1rem);
-    display: flex;
-    align-items: center;
-    gap: 1rem;
+/* ---------- the note: as if written on the page with a pen ---------- */
+.note {
+    display: block;
+    margin: 0 auto calc(2% + 0.8rem);   /* the tilted cards behind poke out a little above the deck */
+    padding: 0.2rem 0.5rem;
+    border: 0;
+    background: none;
+    font-family: var(--font-hand);
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1.1;
+    text-wrap: balance;
+    color: var(--foreground);
+    transform: rotate(-2deg);
+    transition: color 0.2s;
 }
 
+.note:hover {
+    color: var(--accent-text);
+}
+
+.note:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ---------- the caption ---------- */
 .caption {
-    flex: 1;
-    min-width: 0;
+    /* The tilted cards behind poke out below the deck by about 6% of its width,
+       so the gap grows with the deck instead of being a fixed size. */
+    margin-top: calc(6% + 0.8rem);
+    text-align: center;
     font-size: 0.95rem;
     color: var(--foreground-muted);
 
@@ -106,42 +126,8 @@
     color: var(--foreground);
 }
 
-.nav {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;   /* "1 / 3" does not jiggle when the number changes */
-    color: var(--foreground-muted);
-}
-
-.nav button {
-    width: 2rem;
-    height: 2rem;
-    display: grid;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
-    color: var(--foreground);
-    transition: background-color 0.2s;
-}
-
-.nav button:hover {
-    background-color: var(--surface);
-}
-
-.nav button:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-}
-
-/* narrow deck: a more compact caption row, so the caption still fits on one line */
+/* narrow deck: smaller texts, so the caption still fits on one line */
 @container (max-width: 300px) {
-    .bar {
-        gap: 0.5rem;
-    }
-
     .caption {
         font-size: 0.82rem;
     }
@@ -151,27 +137,14 @@
         font-size: 0.65rem;
     }
 
-    .nav {
-        gap: 0;
-        font-size: 0.78rem;
-    }
-
-    .nav button {
-        width: 1.6rem;
-        height: 1.6rem;
-    }
-}
-
-/* very narrow deck: drop the "1 / 3" counter, the arrows and the caption stay */
-@container (max-width: 220px) {
-    .nav span {
-        display: none;
+    .note {
+        font-size: 1.5rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .card,
-    .nav button {
+    .note {
         transition: none;
     }
 }

@@ -9,7 +9,7 @@ import photoDeckContent from "./photoDeckContent.json";
 import styles from "./PhotoDeck.module.css";
 
 /*
- * A stack of photos you can flip through: click, swipe, arrow buttons or arrow keys.
+ * A stack of photos you can flip through: click, swipe or arrow keys.
  *
  * The top card flies past the deck's own edges while it leaves. Wherever the deck
  * is used, a full-width ancestor needs `overflow: clip`, or the page grows wider
@@ -130,6 +130,9 @@ export default function PhotoDeck({
             // size comes in as CSS variables, so all sizing rules stay in the CSS file
             style={{ "--deck-width": width, "--deck-ratio": aspectRatio } as React.CSSProperties}
         >
+            {/* a handwritten note, like the one above the globe; it is a button too */}
+            <button type="button" className={styles.note} onClick={next}>{t.next}</button>
+
             <div
                 className={styles.cards}
                 tabIndex={0}
@@ -168,16 +171,9 @@ export default function PhotoDeck({
                 })}
             </div>
 
-            <div className={styles.bar}>
-                <figcaption className={styles.caption} aria-live="polite">
-                    <span className={styles.fig}>{t.figure} {top + 1}</span> {photos[top].caption}
-                </figcaption>
-                <div className={styles.nav}>
-                    <button type="button" onClick={previous} aria-label={t.previous}>←</button>
-                    <span>{top + 1} / {photos.length}</span>
-                    <button type="button" onClick={next} aria-label={t.next}>→</button>
-                </div>
-            </div>
+            <figcaption className={styles.caption} aria-live="polite">
+                <span className={styles.fig}>{t.figure} {top + 1}</span> {photos[top].caption}
+            </figcaption>
         </figure>
     );
 }

@@ -2,13 +2,11 @@
     "tr": {
         "figure": "ŞEK.",
         "label": "Fotoğraf destesi. Ok tuşlarıyla gezinebilirsin.",
-        "previous": "Önceki fotoğraf",
-        "next": "Sonraki fotoğraf"
+        "next": "fotoğrafın üstüne tıkla"
     },
     "en": {
         "figure": "FIG.",
         "label": "Photo deck. Use the arrow keys to browse.",
-        "previous": "Previous photo",
-        "next": "Next photo"
+        "next": "click on the photo"
     }
 }

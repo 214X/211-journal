@@ -48,7 +48,7 @@
     color: var(--foreground);
 }
 
-/* same arrows and counter as the home page's PhotoDeck */
+/* the arrows and the counter */
 .nav {
     display: flex;
     align-items: center;
