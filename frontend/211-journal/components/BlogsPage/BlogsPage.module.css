@@ -1,25 +1,108 @@
-.blogsPageWrapper {
+/* A table of contents, like the contact page: a sign of dots, and under it one big line per post. */
+
+.blogsPage {
+    container-type: inline-size;   /* the sign and the titles are sized by the page's own width */
+    width: min(100% - var(--content-gutter) * 2, var(--content-width));
+    min-height: 75svh;   /* a short list does not pull the footer up to the middle of the screen */
+    margin-inline: auto;
+    padding-block: 4rem;
+}
+
+.header {
+    margin-bottom: 2.5rem;
+}
+
+.title {
+    position: relative;
+}
+
+/* only for screen readers */
+.hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* same size and colors as the contact page's greeting */
+.sign {
+    display: block;
     width: 100%;
-    min-height: 100vh;
+    height: clamp(min(4rem, 12svh), min(15cqw, 16svh), 10.5rem);
+    font-family: var(--font-display);   /* color and font are read by createSign.ts */
+    color: color-mix(in srgb, var(--foreground-muted) 42%, var(--background));
+}
 
-    /* the notice sits in the middle of the screen */
+.intro {
+    margin-top: 0.9rem;
+    font-size: 1.1rem;
+    color: var(--foreground-muted);
+}
+
+/* ----- the list ----- */
+.row {
+    border-top: 1px solid var(--border);
+}
+
+.row:last-child {
+    border-bottom: 1px solid var(--border);
+}
+
+.link {
     display: flex;
-    justify-content: center;
-    align-items: center;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-block: 1.15rem;
 }
 
-.notice {
-    width: min(100% - var(--content-gutter) * 2, 40rem);
-    font-size: var(--text-title);
-    color: var(--foreground);
-    text-align: center;
-    line-height: 1.5;
-}
-
-/* the promise sentence: same type and red as "partly" in the home greeting */
-.promise {
+.name {
     font-family: var(--font-display);
-    font-style: italic;
+    font-size: clamp(1.75rem, 5.3cqw, 3.35rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+    transition: color 0.2s;
+}
+
+.date {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: 1rem;
     font-weight: 600;
+    color: var(--foreground-muted);
+    transition: color 0.2s;
+}
+
+.link:is(:hover, :focus-visible) .name {
     color: var(--accent-text);
+}
+
+.link:is(:hover, :focus-visible) .date {
+    color: var(--foreground);
+}
+
+.link:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* ----- wide: the title on the left, the date on the right ----- */
+@container (min-width: 700px) {
+    .link {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .name,
+    .date {
+        transition: none;
+    }
 }

@@ -1,0 +1,82 @@
+/* One post: a big title over a line, and under it a column of reading text on the right. */
+
+.postPage {
+    container-type: inline-size;   /* the title is sized by the page's own width */
+    width: min(100% - var(--content-gutter) * 2, var(--content-width));
+    margin-inline: auto;
+    padding-block: 4rem 2rem;
+}
+
+.header {
+    padding-bottom: 2.25rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.back {
+    display: inline-block;
+    padding-block: 0.6rem;
+    font-weight: 500;
+}
+
+.back:hover {
+    color: var(--accent-text);
+}
+
+.back:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.title {
+    margin-block: 1.5rem 1.75rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 9.5cqw, 6rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+}
+
+.date {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--foreground-muted);
+}
+
+/* ----- the text ----- */
+.body {
+    max-width: var(--measure);
+    margin-left: auto;
+    padding-top: 3rem;
+    font-size: var(--text-body);
+    line-height: 1.65;
+}
+
+.body > * + * {
+    margin-top: 1.25rem;
+}
+
+.body > .heading {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+}
+
+.body > * + .heading {
+    margin-top: 2.75rem;
+}
+
+/* one big red line */
+.body > .highlight {
+    margin-block: 2.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6cqw, 3rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    color: var(--accent-text);
+    text-wrap: balance;
+}
