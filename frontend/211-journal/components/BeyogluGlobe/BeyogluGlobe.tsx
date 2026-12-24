@@ -8,6 +8,16 @@ import content from "./beyogluGlobeContent.json";
 import { createGlobe, type Globe } from "./createGlobe";
 import styles from "./BeyogluGlobe.module.css";
 
+/* a magnifying glass with a plus or a minus in it */
+function Magnifier({ plus = false }: { plus?: boolean }) {
+    return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7"/>
+            <path d={plus ? "m15.6 15.6 5 5M7.5 10.5h6M10.5 7.5v6" : "m15.6 15.6 5 5M7.5 10.5h6"}/>
+        </svg>
+    );
+}
+
 /* A line-drawn globe that turns on its own. The line under it flies to Turkey, Istanbul and Beyoğlu. */
 export default function BeyogluGlobe() {
     const t = getContent(content, useLocale() as Locale);
@@ -91,10 +101,12 @@ export default function BeyogluGlobe() {
                 <button
                     type="button"
                     className={styles.step}
+                    aria-label={t.zoomOut}
+                    title={t.zoomOut}
                     aria-disabled={stop === 0}
                     onClick={() => setStop(Math.max(0, stop - 1))}
                 >
-                    {t.zoomOut}
+                    <Magnifier/>
                 </button>
                 <ol className={styles.stops}>
                     {t.stops.map((name, i) => (
@@ -113,10 +125,12 @@ export default function BeyogluGlobe() {
                 <button
                     type="button"
                     className={styles.step}
+                    aria-label={t.zoomIn}
+                    title={t.zoomIn}
                     aria-disabled={stop === last}
                     onClick={() => setStop(Math.min(last, stop + 1))}
                 >
-                    {t.zoomIn}
+                    <Magnifier plus/>
                 </button>
             </figcaption>
         </figure>

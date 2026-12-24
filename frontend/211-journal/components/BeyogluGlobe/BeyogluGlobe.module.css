@@ -1,5 +1,10 @@
 .globe {
     margin-block: 1.75rem 0;
+    --tile: #fff;   /* the zoom buttons, the same colors as the hero's card */
+}
+
+:global([data-theme="dark"]) .globe {
+    --tile: #292424;
 }
 
 /* as if written on the page with a pen */
@@ -65,25 +70,40 @@
 /* zoom out and zoom in, one on each side of the line */
 .step {
     flex-shrink: 0;
-    height: 2rem;
-    padding: 0 0.9rem;
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    background: none;
-    font-size: 0.8rem;
-    font-weight: 500;
-    white-space: nowrap;
-    transition: background-color 0.2s;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-top: -0.375rem;   /* its middle stays on the line, 1rem from the top */
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tile);
+    box-shadow: 0 1px 2px rgb(20 20 30 / 0.12), 0 6px 16px -6px rgb(20 20 30 / 0.3);
+    color: var(--accent-text);
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, scale 0.2s;
+}
+
+.step svg {
+    width: 1.5rem;
 }
 
 .step:hover {
-    background: var(--surface);
+    background: var(--accent);
+    color: var(--accent-contrast);
 }
 
+.step:active {
+    scale: 0.92;
+}
+
+/* nothing further this way: flat, so only the button that works stands out */
 .step[aria-disabled="true"] {
     background: none;
+    box-shadow: inset 0 0 0 1px var(--border);
     color: var(--foreground-muted);
-    opacity: 0.4;
+    opacity: 0.6;
+    scale: none;
     cursor: default;
 }
 
@@ -166,17 +186,10 @@ li[data-reached] > .stop::before {
     color: var(--accent-text);
 }
 
-/* phones: no room beside the line, so the buttons go under it */
+/* phones: the line gets as much of the row as possible */
 @media (max-width: 540px) {
     .bar {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.6rem 0.75rem;
-    }
-
-    .stops {
-        order: -1;
-        flex-basis: 100%;
+        gap: 0;
     }
 }
 
@@ -189,7 +202,7 @@ li[data-reached] > .stop::before {
 }
 
 .step:focus-visible {
-    border-radius: 1rem;
+    border-radius: 50%;
 }
 
 @media (prefers-reduced-motion: reduce) {
