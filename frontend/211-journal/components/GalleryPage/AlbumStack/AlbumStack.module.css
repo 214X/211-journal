@@ -132,6 +132,16 @@
         --wide: 100cqi;
         --tall: 87cqi;
     }
+
+    /* a portrait pile is narrower than the album: it stands in the middle, its title under it */
+    .stack {
+        margin-inline: auto;
+    }
+
+    .meta,
+    .open {
+        text-align: center;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

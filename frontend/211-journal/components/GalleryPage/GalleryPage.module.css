@@ -55,3 +55,16 @@
 .albums {
     container: albums / inline-size;
 }
+
+/* phones (one pile per row): the top looks like the contact page's, with the same room above
+   and the same line under it */
+@media (max-width: 38.99rem) {
+    .galleryPageWrapper {
+        padding-top: 6rem;
+    }
+
+    .header {
+        padding-bottom: clamp(0.5rem, 3svh, 2.25rem);   /* the contact page's gap */
+        border-bottom: 1px solid var(--border);
+    }
+}
