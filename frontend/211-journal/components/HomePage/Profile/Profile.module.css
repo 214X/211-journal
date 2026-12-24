@@ -1,5 +1,6 @@
 .profile {
     --photo-size: clamp(7.25rem, 33vw, 11.25rem);
+    --space-above: 1.1rem;
 
     position: relative;
     display: flex;
@@ -7,15 +8,20 @@
     align-items: center;
     width: 100%;
     margin: 0 auto 1rem;
-    padding-block: 1.1rem 0.4rem;
+    padding-block: var(--space-above) 0.4rem;
 }
 
-/* one behind the photo and one in front of it; the clicks go through to the photo */
+/* one behind the photo and one in front of it; the clicks go through to the photo.
+   They reach equally far above and below the photo, so it is in their middle. The part above
+   lies over the empty space before the section and takes no room */
 .dots {
+    --reach: calc(var(--photo-size) * 0.5);
+
     position: absolute;
-    inset: 0;
+    top: calc(var(--space-above) - var(--reach));
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: calc(var(--photo-size) + var(--reach) * 2);
     pointer-events: none;
     color: color-mix(in srgb, var(--foreground-muted) 42%, var(--background));   /* the quiet dots, read by createOrbit.ts */
 }
@@ -39,7 +45,7 @@
 
 .text {
     position: relative;
-    margin-top: calc(var(--photo-size) * 0.16);   /* room for the photo's frame and the solids, which reach a little lower */
+    margin-top: calc(var(--photo-size) * 0.36);   /* room for the photo's frame and the solids, which reach a little lower */
     text-align: center;
 }
 

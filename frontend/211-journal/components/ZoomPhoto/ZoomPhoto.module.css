@@ -4,7 +4,6 @@
     border: 0;
     background: none;
     overflow: hidden;
-    cursor: url("./zoom-in.svg") 16 16, zoom-in;   /* a small magnifier with a plus; the point is the middle of its glass */
 }
 
 .thumbImage {
@@ -29,7 +28,7 @@
     padding: 0;
     border: 0;
     background: color-mix(in srgb, var(--background) 92%, transparent);
-    cursor: url("./zoom-out.svg") 16 16, zoom-out;   /* the same one with a minus */
+    cursor: url("./zoom-out.svg") 16 16, zoom-out;   /* a small magnifier with a minus; the point is the middle of its glass */
 }
 
 /* only while open: a display value on .dialog itself would show it when closed */

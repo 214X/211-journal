@@ -29,6 +29,7 @@ const TRAVELLERS: Traveller[] = [
 ];
 const NARROW = 500;          // px; below this there are three solids and smaller cells
 const TRAVEL = 0.16;         // radians a second around the photo
+const NEARER = 0.34;         // how much larger a solid is at its nearest, and smaller at its farthest
 const TURN = 0.45;           // … and around themselves
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -73,9 +74,9 @@ export function createOrbit({ back, front, photo, text, area }: Options) {
                 Math.max(textLeft - x, x - textLeft - t.width, 0),
                 Math.max(textTop - y, y - textTop - t.height, 0),
             );
-            const fade = smooth(0, 0.1, x / width) * smooth(0, 0.1, 1 - x / width)
-                * smooth(-0.02, 0.1, y / height) * smooth(-0.02, 0.1, 1 - y / height)
-                * smooth(2, 26, toText);
+            // an oval around the photo's middle, so there is as much of the field above the photo as below it
+            const toMiddle = Math.hypot((x - middleX) / Math.min(width / 2, photoSize * 2.4), (y - middleY) / (height / 2));
+            const fade = (1 - smooth(0.6, 1, toMiddle)) * smooth(2, 26, toText);
             dots.push({ x, y, fade });
         }
     }
@@ -128,15 +129,17 @@ export function createOrbit({ back, front, photo, text, area }: Options) {
     /** Where every solid is now, the nearest one first. */
     function place(): Placed[] {
         const narrow = width < NARROW, count = narrow ? 3 : TRAVELLERS.length;
-        const reachX = Math.min(width / 2 - photoSize * 0.28 - cell * 2, photoSize * 1.85), reachY = photoSize * 0.36;
+        const reachX = Math.min(width / 2 - photoSize * 0.28 - cell * 2, photoSize * 1.5);
+        // a little higher on the far side: the solids are small there, and the photo would hide most of them
+        const reachUp = photoSize * 0.63, reachDown = photoSize * 0.56;
         return TRAVELLERS.slice(0, count).map(({ solid, tilt, red = false }, i) => {
             const angle = clock * TRAVEL + i * Math.PI * 2 / count + 0.5;
             const depth = Math.sin(angle);   // -1 on the far side, 1 on the near side
-            const radius = photoSize * 0.255 * (1 + 0.05 * depth);
+            const radius = photoSize * 0.205 * (1 + NEARER * depth);
             return {
                 solid, red, depth, radius,
                 x: middleX + Math.cos(angle) * reachX,
-                y: middleY + photoSize * 0.03 + reachY * depth + Math.sin(clock * 0.8 + i * 1.9) * 3,
+                y: middleY + (depth < 0 ? reachUp : reachDown) * depth + Math.sin(clock * 0.8 + i * 1.9) * 3,
                 axes: axesOf(clock * TURN + i, tilt),
                 edge: Math.max(0.075, 0.62 * cell / radius),
             };
@@ -162,7 +165,7 @@ export function createOrbit({ back, front, photo, text, area }: Options) {
             const [px, py] = giveWay(x, y);
 
             if (fade > 0.01) {
-                const ripple = Math.hypot(x - width / 2, y - height / 2) / cell * 0.714;
+                const ripple = Math.hypot(x - middleX, y - middleY) / cell * 0.714;
                 const swell = calm ? 0 : 0.5 + 0.5 * Math.sin(ripple * 0.9 - clock * 1.6);
                 behind.globalAlpha = fade;
                 behind.fillStyle = field;
