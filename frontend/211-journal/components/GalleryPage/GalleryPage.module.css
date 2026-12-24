@@ -4,11 +4,39 @@
     padding-block: 4rem;
 }
 
-.title {
+.header {
+    container-type: inline-size;   /* the sign is sized by the page's own width */
     margin-bottom: 3rem;
-    font-family: var(--font-display);
-    font-size: var(--text-display);
-    color: var(--foreground);
+}
+
+.title {
+    position: relative;
+}
+
+/* only for screen readers */
+.hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* same size and colors as the contact page's greeting */
+.sign {
+    display: block;
+    width: 100%;
+    height: clamp(min(4rem, 12svh), min(15cqw, 16svh), 10.5rem);
+    font-family: var(--font-display);   /* color and font are read by createSign.ts */
+    color: color-mix(in srgb, var(--foreground-muted) 42%, var(--background));
+}
+
+/* the same quiet line as under the contact page's greeting */
+.intro {
+    margin-top: 0.9rem;
+    font-size: 1.1rem;
+    color: var(--foreground-muted);
 }
 
 /* 3 piles on wide screens, fewer as the screen narrows, 1 on phones */
