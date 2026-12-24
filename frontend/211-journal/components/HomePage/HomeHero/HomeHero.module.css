@@ -1,5 +1,5 @@
 /* The hero is a magazine cover printed straight on the page: the title as wide as the cover,
-   the dot picture in front of it, a quiet text and one card. */
+   the dot picture behind everything, a quiet text and one card. */
 
 /* the cover's own width is 100cqw inside it, so the title can be exactly as wide as the cover */
 .hero {
@@ -68,50 +68,45 @@
 /* takes the height the texts and the card leave, up to what the widest picture needs */
 .stage {
     order: 1;
-    z-index: 1;
+    z-index: -1;   /* behind everything on the cover */
     flex: 1 0 5.4rem;
-    max-height: 54cqw;
+    max-height: 64cqw;
     container-type: size;
     display: grid;
     place-content: center;
-    pointer-events: none;
 }
 
-/* the picture stands in front of the title and spills over the card. Its outer rows are empty,
-   so it is taller than the stage: the shape itself only touches the title and the card.
-   It lets the pointer through, so what is under it stays clickable */
+/* the picture reaches behind the title and the card. Its outer rows are empty,
+   so it is taller than the stage: the shape itself only touches the title and the card */
 .dots {
     width: calc(100cqh / 0.656);
     aspect-ratio: 1;
     color: var(--dots-field);   /* read by createDots.ts */
-    pointer-events: none;
 }
 
-/* ----- the card ----- */
+/* ----- the card: a low strip like a music player's, with the three buttons above it ----- */
 .card {
     order: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: clamp(0.6rem, 1.6svh, 1.1rem) 1.2rem clamp(0.8rem, 1.8svh, 1.2rem);
-
-    text-align: center;
-    background: var(--card);
-    border-radius: 30px;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
 }
 
 .hold {
-    display: grid;
-    align-items: start;
-    justify-items: center;
     width: 100%;
-    min-height: 7.7rem;  /* the tallest piece: the card keeps its height when the piece changes */
+    background: var(--card);
+    border-radius: 24px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
 }
 
+/* the record on the left when there is one, three lines of text, and an arrow when it leads somewhere */
 .piece {
-    display: block;
-    max-width: 19rem;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    column-gap: 0.9rem;   /* without a record it only adds to the left padding */
+    min-height: 5.3rem;   /* as tall as the one with the record, so the card does not jump */
+    padding: 0.65rem 1.2rem 0.65rem 0.65rem;
     animation: rise 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
@@ -122,28 +117,32 @@
 }
 
 .piece > span {
+    grid-column: 2;
     display: block;
 }
 
 .kind {
     font-family: var(--font-display);
+    font-size: 0.88rem;
     font-weight: 600;
     line-height: 1.3;
     color: var(--accent-text);
 }
 
 .name {
-    margin-top: 0.2rem;
     font-family: var(--font-display);
-    font-size: 1.35rem;
+    font-size: 1.2rem;
     font-weight: 700;
-    line-height: 1.12;
+    line-height: 1.25;
     letter-spacing: -0.03em;
-    text-wrap: balance;
 }
 
-.long .name {
-    font-size: 1.3rem;
+.kind,
+.name,
+.text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
 
 a.piece:hover .name {
@@ -151,65 +150,35 @@ a.piece:hover .name {
 }
 
 .text {
-    margin-top: 0.3rem;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     line-height: 1.4;
-    text-wrap: pretty;
     color: var(--foreground-muted);
 }
 
-.open {
-    margin-top: 0.4rem;
+/* only the arrow shows; the words stay for screen readers */
+.piece > .open {
+    grid-column: 3;
+    grid-row: 1 / 4;
+    align-self: center;
     font-family: var(--font-display);
+    font-size: 0;
     font-weight: 600;
-    line-height: 1.4;
 }
 
-/* the last song: a record turning halfway out of its sleeve, with the texts next to it */
-.song {
-    display: grid;
-    grid-template-columns: auto auto;   /* as wide as its content, so the record and the texts are centered together */
-    align-content: center;
-    column-gap: 1rem;
-    text-align: left;
+.open .arrow {
+    font-size: 1.4rem;
 }
 
-.song > * {
-    grid-column: 2;
-}
-
-.song .kind {
-    grid-column: 1 / -1;
-    margin-bottom: 0.5rem;
-    text-align: center;
-}
-
-.song .name,
-.song .text {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    overflow: hidden;
-}
-
-.song .name {
-    margin-top: 0;
-    font-size: 1.25rem;
-}
-
-.song .text {
-    -webkit-line-clamp: 1;
-    margin-top: 0.2rem;
-}
-
-.record {
-    --sleeve: 4.8rem;
+/* the last song: a record turning halfway out of its sleeve */
+.piece > .record {
+    --sleeve: 4rem;
+    --out: 0.4;   /* how much of the sleeve's width the record sticks out */
 
     position: relative;
     grid-column: 1;
-    grid-row: 2 / 5;
+    grid-row: 1 / 4;
     align-self: center;
-    width: calc(var(--sleeve) * 1.56);
+    width: calc(var(--sleeve) * (var(--out) + 0.94));
     height: var(--sleeve);
 }
 
@@ -225,7 +194,7 @@ a.piece:hover .name {
 /* black grooves with a shine across them */
 .disc {
     position: absolute;
-    inset: 3% auto 3% calc(var(--sleeve) * 0.62);
+    inset: 3% auto 3% calc(var(--sleeve) * var(--out));
     aspect-ratio: 1;
     border-radius: 50%;
     background:
@@ -249,7 +218,7 @@ a.piece:hover .name {
 
 @keyframes slide-out {
     from {
-        translate: -66% 0;
+        translate: calc(var(--sleeve) * var(--out) * -1) 0;   /* right behind the sleeve */
     }
 }
 
@@ -264,7 +233,7 @@ a.piece:hover .name {
     order: -1;
     position: relative;
     display: flex;
-    margin-bottom: clamp(0.3rem, 1.2svh, 0.9rem);
+    margin-block: 0.5rem 0.4rem;
 }
 
 .switch button {
@@ -301,19 +270,25 @@ a.piece:hover .name {
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: var(--background);
+    background: var(--card);
     transform: translateX(calc(var(--at) * 48px));
     transition: transform 525ms linear(0, 0.096, 0.299, 0.521, 0.715, 0.861, 0.958, 1.014, 1.04, 1.046, 1.041, 1.032, 1.021, 1.013, 1.006, 1.002, 0.999, 0.998, 0.998, 0.998, 1);
 }
 
 @supports (corner-shape: squircle) {
-    .card {
-        border-radius: 56px;
+    .hold {
+        border-radius: 44px;
         corner-shape: squircle;
     }
 
     .tile {
         border-radius: 40px;
+        corner-shape: squircle;
+    }
+
+    .primary,
+    .hello {
+        border-radius: 30px;
         corner-shape: squircle;
     }
 }
@@ -356,12 +331,35 @@ a.piece:hover .name {
 .word::after {
     content: "";
     position: absolute;
-    inset: auto 0 -0.02em;
+    inset: auto 1.15em -0.02em 0;   /* under the word only, not under its icon */
     height: 2px;
     background: currentColor;
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.5s cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+/* the icon after each word, jumping */
+.word svg {
+    display: inline-block;   /* the global reset makes svg a block, which would break the line */
+    width: 1em;
+    height: 1em;
+    margin-left: 0.15em;
+    vertical-align: -0.12em;
+    color: var(--accent-text);
+    animation: jump 1s infinite;
+}
+
+/* Skip-rope jump: falls with gravity (ease-in), lands, then springs back up (ease-out) */
+@keyframes jump {
+    0%, 100% {
+        transform: translateY(-25%);
+        animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+    }
+    50% {
+        transform: none;
+        animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+    }
 }
 
 .word:hover,
@@ -373,23 +371,41 @@ a.piece:hover .name {
     transform: none;
 }
 
-.primary {
-    display: inline-block;
-    margin-top: clamp(0.5rem, 1.5svh, 1.1rem);
-    padding-bottom: 0.1rem;
-    font-family: var(--font-display);
-    font-size: clamp(1.2rem, 2.7svh, 1.4rem);
-    font-weight: 700;
-    line-height: 1.3;
+/* ----- the two buttons ----- */
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-top: clamp(0.8rem, 2.2svh, 1.4rem);
+}
 
-    /* underline drawn as a background, so it can slide away on hover */
-    background: linear-gradient(var(--accent-text), var(--accent-text)) left bottom / 100% 2px no-repeat;
-    transition: background-size 0.3s ease;
+.primary,
+.hello {
+    padding: 0.7rem 1.15rem;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    border-radius: 16px;
+    transition: background-color 0.3s;
+}
+
+.primary {
+    color: var(--accent-contrast);
+    background-color: var(--accent);
 }
 
 .primary:hover {
-    background-size: 0% 2px;
-    background-position: right bottom;
+    background-color: var(--accent-hover);
+}
+
+.hello {
+    background-color: var(--card);
+}
+
+.hello:hover {
+    background-color: var(--surface-hover);
 }
 
 .arrow {
@@ -408,17 +424,14 @@ a:hover > .open .arrow {
     order: 4;
     display: flex;
     justify-content: center;
-    margin-top: clamp(0.5rem, 1.6svh, 1.4rem);
+    align-items: flex-end;
+    min-height: 5.2rem;   /* keeps the two buttons above the round menu button */
     color: var(--foreground-muted);
 }
 
-/* under "Who am I?" */
+/* the line under "Who am I?", on desktop only */
 .ps {
-    max-width: 13rem;   /* two short lines: one long line would run under the round menu button */
-    margin: clamp(0.4rem, 1.2svh, 0.9rem) auto 0;
-    font-size: 0.95rem;
-    line-height: 1.4;
-    text-wrap: balance;
+    display: none;
     color: var(--foreground-muted);
 }
 
@@ -460,37 +473,39 @@ a:hover > .open .arrow {
     border-radius: 4px;
 }
 
-/* the narrowest phones: the date stays on one line and the song's name fits next to the record */
+/* the narrowest phones: a smaller record leaves the texts enough room */
 @media (max-width: 359px) {
     .owner {
         font-size: 1.15rem;
     }
 
-    .song {
+    .piece {
         column-gap: 0.7rem;
+        padding-right: 0.9rem;
     }
 
-    .song .name {
-        font-size: 1.3rem;
-    }
-
-    .record {
-        --sleeve: 3.9rem;
-    }
-}
-
-/* very small phones: a smaller record leaves the texts enough room */
-@media (max-width: 359px) {
-    .hold {
-        min-height: 10.2rem;
-    }
-
-    .song {
-        column-gap: 0.8rem;
-    }
-
-    .record {
+    .piece > .record {
         --sleeve: 3.4rem;
+    }
+
+    .kind {
+        font-size: 0.8rem;
+    }
+
+    /* on the left, so the round menu button does not cover them */
+    .actions {
+        justify-content: flex-start;
+        gap: 0.4rem;
+    }
+
+    .primary,
+    .hello {
+        padding-inline: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .foot {
+        min-height: 0;
     }
 }
 
@@ -501,24 +516,14 @@ a:hover > .open .arrow {
     }
 
     .stage {
-        flex-basis: 4.2rem;
+        flex-basis: 3.6rem;
     }
 
-    .hold {
-        min-height: 6.4rem;
+    .switch {
+        margin-block: 0.1rem;
     }
 
-    .kind,
-    .song .kind {
-        margin-bottom: 0.2rem;
-    }
-
-    .record {
-        --sleeve: 4.4rem;
-    }
-
-    .piece:not(.song) .text,
-    .foot {
+    .scroll {
         display: none;
     }
 }
@@ -566,7 +571,7 @@ a:hover > .open .arrow {
     }
 
     .dots {
-        z-index: 1;
+        z-index: -1;   /* the stage has no box of its own here */
         grid-column: 2;
         grid-row: 2 / 4;
         align-self: end;
@@ -578,30 +583,20 @@ a:hover > .open .arrow {
         grid-column: 1;
         grid-row: 3;
         align-self: start;
-        z-index: 2;
         max-width: 18rem;
         margin: 0;
         padding-top: clamp(1.8rem, 7vh, 5rem);
         text-align: left;
     }
 
-    /* the picture's right edge is a tenth of its width inside its box: reach a little past it */
+    /* reaches in front of the picture's lower corner */
     .card {
-        grid-column: 3;
+        grid-column: 2 / 4;
         grid-row: 3 / 5;
         align-self: end;
         justify-self: end;
-        align-items: flex-start;
-        width: calc(100% + var(--picture) * 0.1 - 1.5rem);
-        max-width: 24rem;
-        margin-bottom: clamp(1.8rem, 6vh, 4rem);   /* lifts it off the last line, closer to the picture's middle */
-        padding: 1.5rem 1.1rem 1rem 2.2rem;
-        text-align: left;
-    }
-
-    .hold {
-        justify-items: start;
-        min-height: 13.6rem;
+        width: 23rem;
+        margin-bottom: clamp(5rem, 14vh, 9rem);   /* also clears the round menu button on small desktops */
     }
 
     .lead {
@@ -610,73 +605,49 @@ a:hover > .open .arrow {
         text-wrap: pretty;
     }
 
+    .actions {
+        display: block;
+        margin-top: 0;
+    }
+
+    .hello {
+        display: none;
+    }
+
     .primary {
+        display: inline-block;
         margin-top: 1.1rem;
+        padding: 0 0 0.1rem;
         font-size: 1.4rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: inherit;
+        border-radius: 0;
+
+        /* underline drawn as a background, so it can slide away on hover */
+        background: linear-gradient(var(--accent-text), var(--accent-text)) left bottom / 100% 2px no-repeat;
+        transition: background-size 0.3s ease;
+    }
+
+    .primary:hover {
+        background-color: transparent;
+        background-position: right bottom;
+        background-size: 0% 2px;
     }
 
     .ps {
-        max-width: none;
-        margin: 0.9rem 0 0;
-        font-size: inherit;
-        line-height: inherit;
-    }
-
-    .switch {
-        order: 0;
-        margin: 0.7rem 0 0 -0.7rem;
-    }
-
-    .name {
-        margin-top: 0.3rem;
-        font-size: 1.45rem;
-    }
-
-    .text {
-        margin-top: 0.45rem;
-        font-size: inherit;
-        line-height: 1.45;
-    }
-
-    .open {
-        margin-top: 0.55rem;
-    }
-
-    .long .name {
-        font-size: 1.28rem;
-    }
-
-    /* no room for the texts next to the record here: they go under it */
-    .song {
         display: block;
-    }
-
-    .song .kind {
-        margin: 0;
-        text-align: left;
-    }
-
-    .song .name {
-        -webkit-line-clamp: 1;
-        margin-top: 0.3rem;
-        font-size: 1.45rem;
-    }
-
-    .song .text {
-        margin-top: 0.2rem;
-    }
-
-    .record {
-        --sleeve: 5.6rem;
-
-        margin: 0.7rem 0 0.8rem;
+        margin-top: 0.9rem;
+        text-wrap: balance;
     }
 
     /* spans the cover so the middle line is in the middle, but must not cover the card */
     .foot {
         grid-column: 1 / -1;
         grid-row: 4;
-        margin: 0;
+        position: relative;
+        bottom: 1.25rem;   /* a little higher, without moving the picture above it */
+        min-height: 0;
         pointer-events: none;
     }
 
@@ -685,18 +656,12 @@ a:hover > .open .arrow {
     }
 }
 
-/* the round menu button sits on the card's corner here */
-@media (min-width: 1024px) and (max-width: 1149px) {
-    .card {
-        padding-right: 1.6rem;
-    }
-}
-
 /* the navbar is a column on the left here: the same room on both sides clears it
    and keeps the cover in the middle of the screen */
 @media (min-width: 1150px) {
     .hero {
-        width: min(100% - var(--content-gutter) * 2, 1240px);
+        /* 2rem more than the other pages: the text stands right beside the navbar's labels here */
+        width: min(100% - (var(--content-gutter) + 2rem) * 2, 1240px);
     }
 }
 
@@ -713,34 +678,12 @@ a:hover > .open .arrow {
         margin-top: 0.8rem;
         font-size: 1.25rem;
     }
-
-    .hold {
-        min-height: 12rem;
-    }
-
-    .name,
-    .song .name {
-        font-size: 1.3rem;
-    }
-
-    .long .name {
-        font-size: 1.2rem;
-    }
-
-    .text {
-        font-size: 0.95rem;
-    }
-
-    .record {
-        --sleeve: 4.6rem;
-
-        margin-block: 0.5rem 0.6rem;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .piece,
     .disc,
+    .word svg,
     .scroll span {
         animation: none;
     }
@@ -749,6 +692,7 @@ a:hover > .open .arrow {
     .word,
     .word::after,
     .primary,
+    .hello,
     .arrow {
         transition: none;
     }

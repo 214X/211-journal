@@ -1,14 +1,13 @@
 /*
- * A field of dots that draws headphones, a code sign and a page, one after the other.
+ * A field of dots that draws headphones, a code sign and a book in 3D, one after the other.
  * On a change the dots swirl into one ball in the middle, and the ball unfolds into the next picture.
- * The picture stands in front of the title and spills over the edge of the card.
+ * The picture stands behind the title, the texts and the card.
  */
-import { pictures, STEP } from "./pictures";
+import { pictures, SIDE, STEP } from "./pictures";
 
 type Options = {
     canvas: HTMLCanvasElement;
     title: HTMLElement;
-    card: HTMLElement;
     /** The dots move away from the pointer anywhere in here. */
     area: HTMLElement;
     /** Called when the dots move on to the next picture by themselves. */
@@ -23,7 +22,7 @@ export type Dots = {
     destroy: () => void;
 };
 
-const SIDE = 33;                  // dots in a row, and rows
+const CENTER = (SIDE - 1) / 2;    // the row and the column in the middle
 const TURN = 6.5;                 // seconds a picture stays by itself
 const PICKED_TURN = 12;           // … and after someone picks it
 const GATHER = 0.85;              // seconds the dots take to swirl into the ball
@@ -32,14 +31,17 @@ const SPIN = Math.PI * 1.15;      // how far they turn on the way, each time
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 
-export function createDots({ canvas, title, card, area, onTurn }: Options): Dots {
+export function createDots({ canvas, title, area, onTurn }: Options): Dots {
     const context = canvas.getContext("2d")!;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const strength = new Float32Array(SIDE * SIDE);    // of every dot right now
+    const goals = new Float32Array(SIDE * SIDE);       // … and what it is on its way to
+    const inRed = new Uint8Array(SIDE * SIDE);         // 1 for a red dot; it keeps its color while it fades out
     const lit = new Float32Array(SIDE * SIDE * 4);     // the picture's dots in this frame: x, y, strength, red or not
 
     let clock = 0, last = 0, frame = 0, visible = false;
+    let night = false, odd = 0, drawn = -1;   // the dark theme; whose turn it is of the two halves; the last picture drawn
     let current = 0, previous = 0;
     let changedAt = -9;            // the clock when the last change started; long ago means "at rest"
     let turningBack = false;       // the change started before the last picture was fully open
@@ -47,24 +49,22 @@ export function createDots({ canvas, title, card, area, onTurn }: Options): Dots
 
     /* ---- sizes and colors, only read when they change ---- */
     let width = 0, titleBottom = 0;
-    let cardBox = { left: 0, top: 0, right: 0, bottom: 0 };
-    let field = "", foreground = "", accent = "", background = "";
+    let field = "", foreground = "", accent = "";
 
     function measure() {
-        const box = canvas.getBoundingClientRect(), c = card.getBoundingClientRect();
+        const box = canvas.getBoundingClientRect();
         width = box.width;
         titleBottom = title.getBoundingClientRect().bottom - box.top;
-        cardBox = { left: c.left - box.left, top: c.top - box.top, right: c.right - box.left, bottom: c.bottom - box.top };
         const pixels = Math.round(width * Math.min(2, window.devicePixelRatio || 1));
         if (canvas.width !== pixels) canvas.width = canvas.height = pixels;
     }
 
     function readColors() {
+        night = document.documentElement.dataset.theme === "dark";
         const style = getComputedStyle(canvas);
         field = style.color;
         foreground = style.getPropertyValue("--foreground");
         accent = style.getPropertyValue("--accent-text");
-        background = style.getPropertyValue("--background");
     }
 
     /* ---- the pointer, in the pictures' own 20 × 20 space ---- */
@@ -105,34 +105,44 @@ export function createDots({ canvas, title, card, area, onTurn }: Options): Dots
         const gathering = !calm && age < GATHER;
         const progress = calm ? 1 : gathering ? age / GATHER : clamp((age - GATHER) / UNFOLD);
         const moving = gathering || progress < 1;
-        const picture = pictures[gathering ? previous : current];
+        const shown = gathering ? previous : current, picture = pictures[shown];
+
+        // the models take time to work out, so each frame does every second dot; a new picture does them all
+        const every = calm || dt === 0 || dt === 1 || shown !== drawn;
+        drawn = shown;
+        odd = 1 - odd;
 
         let count = 0;
         context.fillStyle = field;
         for (let row = 0; row < SIDE; row++) for (let column = 0; column < SIDE; column++) {
             const n = row * SIDE + column;
-            const x = 10 + (column - 16) * STEP, y = 10 + (row - 16) * STEP, r = Math.hypot(x - 10, y - 10);
+            const x = 10 + (column - CENTER) * STEP, y = 10 + (row - CENTER) * STEP, r = Math.hypot(x - 10, y - 10);
 
             const dx = x - pointerX, dy = y - pointerY, distance = Math.hypot(dx, dy) || 1;
-            const away = push * Math.exp(-distance * distance * 0.09) * cell * 1.5;
+            const away = push * Math.exp(-distance * distance * 0.09) * cell * 2;
             let px = (column + 0.5) * cell + dx / distance * away;
             let py = (row + 0.5) * cell + dy / distance * away;
 
-            // the quiet field stays where it is; a ring runs over it when the ball opens.
-            // it fades towards the corners and leaves the title and the card alone
+            // the quiet field is every third dot and stays where it is; a ring runs over it when the ball opens.
+            // it fades towards the corners and leaves the title alone
             const fade = clamp((11.5 - r) / 4.5);
-            const onCard = px > cardBox.left - cell * 0.3 && px < cardBox.right && py > cardBox.top - cell * 0.3 && py < cardBox.bottom;
-            if (fade > 0.02 && py > titleBottom + cell * 0.6 && !onCard) {
+            const free = (row - CENTER) % 3 === 0 && (column - CENTER) % 3 === 0 && (moving || strength[n] < 0.05);   // not under the picture
+            if (free && fade > 0.02 && py > titleBottom + cell * 0.6) {
                 const front = (age - GATHER) * 24 - r;
                 const ring = !calm && age > GATHER && age < GATHER + 1 ? Math.exp(-front * front * 0.3) : 0;
                 const swell = calm ? 0 : 0.5 + 0.5 * Math.sin(r * 0.9 - clock * 1.6);
                 context.globalAlpha = Math.min(1, fade * (0.75 + ring));
-                dot(px, py, cell * (0.12 + 0.045 * swell + 0.13 * ring));
+                dot(px, py, cell * (0.2 + 0.08 * swell + 0.23 * ring));
             }
 
             // the picture: during a change every dot travels on its own spiral, the outer ones a little later
-            const goal = picture.ink(x, y, clock);
-            strength[n] = moving ? goal : strength[n] + (goal - strength[n]) * settle;
+            if (every || (row + column) % 2 === odd) {
+                const { ink, red } = picture(x, y, clock, night);
+                goals[n] = ink;
+                // a strong red dot on its way to pale paper stays red until it is pale, or it would flash
+                if (ink && (red || every || strength[n] < ink + 0.1)) inRed[n] = red ? 1 : 0;
+            }
+            strength[n] = moving ? goals[n] : strength[n] + (goals[n] - strength[n]) * settle;
             let v = strength[n];
             if (v <= 0.03) continue;
             if (moving) {
@@ -157,19 +167,13 @@ export function createDots({ canvas, title, card, area, onTurn }: Options): Dots
             lit[count++] = px;
             lit[count++] = py;
             lit[count++] = v;
-            lit[count++] = picture.red(x, y, clock) ? 1 : 0;
+            lit[count++] = inRed[n];
         }
 
-        // a thin gap in the page's color keeps the dots apart from the title's letters
-        context.globalAlpha = 1;
-        context.fillStyle = background;
         for (let i = 0; i < count; i += 4) {
-            if (lit[i + 1] < titleBottom + cell * 0.5 && lit[i + 2] > 0.35) dot(lit[i], lit[i + 1], cell * (0.2 + 0.42 * lit[i + 2]));
-        }
-        for (let i = 0; i < count; i += 4) {
-            context.globalAlpha = Math.min(1, lit[i + 2] * 1.7);
+            context.globalAlpha = lit[i + 2];
             context.fillStyle = lit[i + 3] ? accent : foreground;
-            dot(lit[i], lit[i + 1], cell * (0.09 + 0.31 * lit[i + 2]));
+            dot(lit[i], lit[i + 1], cell * (0.22 + 0.22 * lit[i + 2]));
         }
         context.globalAlpha = 1;
     }
@@ -223,7 +227,7 @@ export function createDots({ canvas, title, card, area, onTurn }: Options): Dots
 
     readColors();
     onScreen.observe(canvas);
-    [canvas, title, card].forEach((element) => onResize.observe(element));
+    [canvas, title].forEach((element) => onResize.observe(element));
     onTheme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     area.addEventListener("pointermove", onPointerMove);
     area.addEventListener("pointerleave", onPointerLeave);

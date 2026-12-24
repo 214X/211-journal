@@ -6,22 +6,23 @@
         "primaryCta": "Ben kimim?",
         "psText": "Bir merhaba bırakmak istersen,",
         "psLink": "buradan",
-        "scroll": "Daha fazlası için kaydır",
+        "hello": "Merhaba de",
+        "scroll": "Daha fazlası",
         "song": {
             "kind": "Son dinlediğim şarkı",
             "link": "Spotify'da aç",
             "missingTitle": "Şu an sessizlik",
-            "missingText": "Spotify'a ulaşamadım, birazdan yeniden deneyeceğim."
+            "missingText": "Spotify'a ulaşamadım"
         },
         "project": {
             "kind": "Şu anki projem",
             "title": "211 Journal",
-            "text": "Şu an gezdiğin bu site üzerinde çalışıyorum."
+            "text": "Şu an gezdiğin site"
         },
         "blog": {
             "kind": "Blog",
             "title": "İlk yazı yolda",
-            "text": "Öğrendiklerimi burada yazacağım. Sayfası henüz hazır değil.",
+            "text": "Sayfası henüz hazır değil",
             "link": "Bloglara git"
         }
     },
@@ -32,22 +33,23 @@
         "primaryCta": "Who am I?",
         "psText": "If you want to say hi,",
         "psLink": "here",
-        "scroll": "Scroll for more",
+        "hello": "Say hi",
+        "scroll": "More",
         "song": {
             "kind": "Last song I played",
             "link": "Open in Spotify",
             "missingTitle": "Silence for now",
-            "missingText": "I couldn't reach Spotify. I'll try again in a moment."
+            "missingText": "I couldn't reach Spotify"
         },
         "project": {
             "kind": "My current project",
             "title": "211 Journal",
-            "text": "I'm working on the very site you're on."
+            "text": "The site you're on"
         },
         "blog": {
             "kind": "Blog",
             "title": "First post on its way",
-            "text": "I'll write about what I learn here. The page isn't ready yet.",
+            "text": "The page isn't ready yet",
             "link": "Go to the blogs"
         }
     }
