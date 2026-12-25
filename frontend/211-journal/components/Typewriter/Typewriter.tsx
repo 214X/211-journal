@@ -107,7 +107,9 @@ export default function Typewriter({
         <span className={`${styles.typewriter} ${className ?? ""}`} style={style}>
             {/* invisible full text: holds the space so nothing around it jumps while typing */}
             <span className={styles.ghost} aria-hidden="true">{longest}<span className={styles.cursor}/></span>
-            <span className={styles.typed} aria-hidden="true">{shown}<span className={styles.cursor}/></span>
+            {/* the text has a span of its own: React then never removes its text node, which
+                would crash the page if a translation tool had replaced that node */}
+            <span className={styles.typed} aria-hidden="true"><span>{shown}</span><span className={styles.cursor}/></span>
             <span className={styles.srOnly}>{texts[0]}</span>
         </span>
     );

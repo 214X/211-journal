@@ -54,6 +54,9 @@ const caveat = Caveat({
 export const metadata: Metadata = {
     title: "211 Journal",
     description: "Burak Kuruçay's journal",
+    // The site has its own languages. Chrome's translation swaps the text nodes React holds on to,
+    // and the page crashes when React removes one of them.
+    other: { google: "notranslate" },
 };
 
 export const viewport = {
@@ -77,6 +80,7 @@ export default async function LocaleLayout({
     return (
         <html
             lang={locale}
+            translate="no"   // see metadata above
             // Next 16: turn smooth scrolling off during page changes, keep it for #anchors
             data-scroll-behavior="smooth"
             suppressHydrationWarning
