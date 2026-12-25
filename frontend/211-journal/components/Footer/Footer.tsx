@@ -25,6 +25,8 @@ export default async function Footer() {
         <footer className={styles.footer}>
             <div className={styles.columns}>
 
+                <RecentlyListened />
+
                 {/* Signature: who made the site and for how long */}
                 <div className={styles.signature}>
                     <p>{signature}</p>
@@ -40,9 +42,10 @@ export default async function Footer() {
                     </ul>
                 </div>
 
-                <RecentlyListened />
-
             </div>
+
+            {/* The site's name, cut by the bottom edge of the page */}
+            <p className={styles.wordmark} aria-hidden="true">211<em>Journal</em></p>
         </footer>
     );
 }

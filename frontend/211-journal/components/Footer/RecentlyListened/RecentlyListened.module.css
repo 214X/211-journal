@@ -1,42 +1,57 @@
-.wrapper {
-    max-width: 100%;
-}
-
-.heading {
+/* the whole frame is the link to the song */
+.frame {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.8rem;
+    width: min(100%, 18rem);
+    flex-shrink: 0;
+    padding: 1.1rem 0.9rem 0.8rem;
+    border: 1px solid var(--foreground-muted);
+    border-radius: 14px;
+}
 
+/* sits on the frame's top line: its background hides the line behind it */
+.heading {
+    position: absolute;
+    top: 0;
+    left: 0.5rem;
+    translate: 0 calc(-50% - 0.5px);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-inline: 0.4rem;
+
+    font-size: var(--text-small);
     font-weight: 500;
-    margin-bottom: 1rem;
+    background: var(--background);
+    transition: background-color 200ms ease;   /* together with the body's */
 }
 
 .spotifyIcon {
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.1rem;
+    height: 1.1rem;
     color: #1ed760;        /* Spotify brand green */
 }
 
-.track {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
 .cover {
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
     flex-shrink: 0;
 }
 
 .trackText {
+    flex: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;          /* lets the ellipsis below work inside flex */
-    max-width: 16rem;
 }
 
 .title {
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
 
     white-space: nowrap;
     overflow: hidden;
@@ -44,12 +59,34 @@
 }
 
 .artist {
+    font-size: var(--text-small);
     color: var(--foreground-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.track:hover .title {
+.arrow {
+    font-size: 1.1rem;
+    transition: translate 0.3s ease;
+}
+
+.frame:hover :is(.title, .arrow) {
     color: var(--accent-text);
+}
+
+.frame:hover .arrow {
+    translate: 5px 0;
+}
+
+.frame:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .heading,
+    .arrow {
+        transition: none;
+    }
 }

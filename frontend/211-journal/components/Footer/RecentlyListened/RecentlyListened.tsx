@@ -15,30 +15,29 @@ export default async function RecentlyListened() {
     const t = getContent(recentlyListenedContent, locale as Locale);
 
     return (
-        <div className={styles.wrapper}>
-            <p className={styles.heading}>
+        <a
+            href={track.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.frame}
+        >
+            <span className={styles.heading}>
                 <SpotifyIcon className={styles.spotifyIcon} />
                 {t.heading}
-            </p>
+            </span>
 
-            <a
-                href={track.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.track}
-            >
-                <Image
-                    src={track.coverUrl}
-                    alt=""
-                    width={72}
-                    height={72}
-                    className={styles.cover}
-                />
-                <span className={styles.trackText}>
-                    <span className={styles.title}>{track.title}</span>
-                    <span className={styles.artist}>{track.artist}</span>
-                </span>
-            </a>
-        </div>
+            <Image
+                src={track.coverUrl}
+                alt=""
+                width={52}
+                height={52}
+                className={styles.cover}
+            />
+            <span className={styles.trackText}>
+                <span className={styles.title}>{track.title}</span>
+                <span className={styles.artist}>{track.artist}</span>
+            </span>
+            <span className={styles.arrow} aria-hidden="true">→</span>
+        </a>
     );
 }

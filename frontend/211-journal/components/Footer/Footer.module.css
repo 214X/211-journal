@@ -1,23 +1,26 @@
 .footer {
+    container-type: inline-size;   /* the wordmark's size follows the footer's own width */
+
+    /* on a page shorter than the screen this moves the footer down to the bottom edge */
+    position: sticky;
+    top: 100vh;
+
     /* the shared content box: gutter from the screen edge, never wider than --content-width */
     width: min(100% - var(--content-gutter) * 2, var(--content-width));
     margin-inline: auto;
     margin-top: 3rem;
-    padding: 2.5rem var(--content-padding) 4rem;
+    padding: 3rem var(--content-padding) 0;
     border-top: 1px solid var(--border);
 
     font-size: 1rem;
     color: var(--foreground);
 }
 
+/* the song above the signature; side by side where there is room (see the end of the file) */
 .columns {
     display: flex;
-    justify-content: space-between;
-    /* wrap-reverse: when they don't fit side by side, the music goes above the signature.
-       It also flips the cross axis, so flex-end is what aligns the columns to the top. */
-    flex-wrap: wrap-reverse;
-    align-items: flex-end;
-    gap: 2.5rem 1rem;
+    flex-direction: column;
+    gap: 2.25rem;
 }
 
 .signature {
@@ -40,10 +43,9 @@
 
 .signatureLinks {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.4rem;
-    margin-top: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
+    margin-top: 0.6rem;
 }
 
 .signatureLink {
@@ -53,4 +55,46 @@
 
 .signatureLink:hover {
     color: var(--accent-text);
+}
+
+/* the home page's title again, small and in the middle. The box is lower than the letters:
+   their feet are cut off, as if they went on under the page */
+.wordmark {
+    max-inline-size: none;
+    height: 0.72em;
+    margin-top: 3rem;
+    overflow-y: clip;
+
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, 13.75cqw, 6.875rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+}
+
+/* Bricolage has no italic: the browser slants the upright letters */
+.wordmark em {
+    margin-left: 0.08em;
+    color: var(--accent-text);
+}
+
+/* ----- wide: the song on the left, the signature against the right edge ----- */
+@container (min-width: 700px) {
+    .columns {
+        flex-direction: row;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .signature {
+        margin-left: auto;   /* stays on the right when there is no song */
+        text-align: right;
+    }
+
+    .signatureLinks {
+        justify-content: flex-end;
+    }
 }
