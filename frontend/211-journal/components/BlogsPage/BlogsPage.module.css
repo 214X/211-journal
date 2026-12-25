@@ -30,7 +30,9 @@
 .sign {
     display: block;
     width: 100%;
-    height: clamp(min(4rem, 12svh), min(15cqw, 16svh), 10.5rem);
+    --sign-height: clamp(min(4rem, 12svh), min(15cqw, 16svh), 10.5rem);
+    height: calc(var(--sign-height) * 1.2);   /* 0.2 more, above the sign: room for the wave (HEADROOM in createSign.ts) */
+    margin-top: calc(var(--sign-height) * -0.2);
     font-family: var(--font-display);   /* color and font are read by createSign.ts */
     color: color-mix(in srgb, var(--foreground-muted) 42%, var(--background));
 }

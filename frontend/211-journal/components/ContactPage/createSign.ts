@@ -1,6 +1,7 @@
 /*
  * A wide sign made of dots that writes a word. A new word comes in from left to right,
- * and the dots move away from the pointer.
+ * and the dots move away from the pointer. Again and again a red Mexican wave runs through
+ * the word: its dots stand up, turn red and sit down.
  */
 
 export type Sign = {
@@ -14,12 +15,19 @@ const MIN_COLUMNS = 112;
 const SAMPLES = 4;       // every dot looks at 4 × 4 pixels of the word
 const SWEEP = 0.5;       // seconds a new word takes to reach the right end
 
+const WAVE_EVERY = 3;    // seconds from one wave to the next
+const WAVE_TIME = 1.8;   // seconds a wave takes to cross the word
+const WAVE_REACH = 10;   // columns that are up on each side of the wave's top
+const WAVE_LIFT = 2.5;   // rows the dots rise
+const HEADROOM = 0.2;    // empty space above the sign for the wave, as a share of its height: same as in the .sign classes
+
 export function createSign(canvas: HTMLCanvasElement, firstWord: string): Sign {
     const context = canvas.getContext("2d")!;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let word = firstWord, red = false, destroyed = false;
-    let width = 0, height = 0, cell = 1, columns = 0, rows = ROWS;
+    let width = 0, height = 0, top = 0, cell = 1, columns = 0, rows = ROWS;
+    let wordEnd = 0;   // the column after the word's last dot
     let goals = new Float32Array(0), strength = new Float32Array(0);   // of every dot: where it goes, and right now
     let clock = 0, last = 0, frame = 0, visible = false, changedAt = -9;
     let field = "", foreground = "", accent = "", family = "";
@@ -28,6 +36,7 @@ export function createSign(canvas: HTMLCanvasElement, firstWord: string): Sign {
     /** Works out which dots the word lights. */
     function readWord() {
         goals = new Float32Array(columns * rows);
+        wordEnd = 0;
         if (!columns) return;
         const page = document.createElement("canvas");
         page.width = columns * SAMPLES;
@@ -48,15 +57,17 @@ export function createSign(canvas: HTMLCanvasElement, firstWord: string): Sign {
                 sum += pixels[((row * SAMPLES + y) * page.width + column * SAMPLES + x) * 4 + 3];
             }
             goals[row * columns + column] = sum / (255 * SAMPLES * SAMPLES) > 0.42 ? 1 : 0;
+            if (goals[row * columns + column]) wordEnd = Math.max(wordEnd, column + 1);
         }
     }
 
     function measure() {
         width = canvas.clientWidth;
-        height = canvas.clientHeight;
+        height = canvas.clientHeight / (1 + HEADROOM);
+        top = height * HEADROOM;
         const density = Math.min(2, window.devicePixelRatio || 1);
         canvas.width = Math.round(width * density);
-        canvas.height = Math.round(height * density);
+        canvas.height = Math.round((top + height) * density);
         rows = Math.max(ROWS, Math.ceil(MIN_COLUMNS * height / (width || 1)));
         cell = height / rows || 1;
         columns = Math.floor(width / cell);
@@ -75,8 +86,11 @@ export function createSign(canvas: HTMLCanvasElement, firstWord: string): Sign {
     function draw(dt: number) {
         if (!width) return;
         const scale = canvas.width / width;
-        context.setTransform(scale, 0, 0, scale, 0, 0);
-        context.clearRect(0, 0, width, height);
+        context.setTransform(scale, 0, 0, scale, 0, top * scale);
+        context.clearRect(0, -top, width, top + height);
+
+        // the wave starts before the word and ends after it
+        const waveAt = (clock % WAVE_EVERY) / WAVE_TIME * (wordEnd + 2 * WAVE_REACH) - WAVE_REACH;
 
         const settle = 1 - Math.exp(-dt * 14);
         for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
@@ -90,11 +104,20 @@ export function createSign(canvas: HTMLCanvasElement, firstWord: string): Sign {
             const away = Math.exp(-((distance / cell) ** 2) * 0.03) * cell * 1.3;
             const swell = calm ? 0 : 0.04 * Math.sin(column * 0.35 + row * 0.5 - clock * 2);
 
+            const fromWave = Math.abs(column - waveAt) / WAVE_REACH;
+            const wave = calm || fromWave > 1 ? 0 : v * (0.5 + 0.5 * Math.cos(fromWave * Math.PI));
+
             context.globalAlpha = 0.35 + 0.65 * v;   // the empty places stay faint, so the word stands out
             context.fillStyle = v < 0.3 ? field : red ? accent : foreground;
             context.beginPath();
-            context.arc(x + dx / distance * away, y + dy / distance * away, cell * (0.13 + swell * (1 - v) + 0.35 * v), 0, 7);
+            context.arc(x + dx / distance * away, y + dy / distance * away - wave * WAVE_LIFT * cell, cell * (0.13 + swell * (1 - v) + 0.35 * v), 0, 7);
             context.fill();
+            const redness = Math.min(1, wave * 2 - 0.5);   // only the upper part of the wave is red
+            if (redness > 0) {   // over the dot's own color, so it fades in and out
+                context.globalAlpha = redness;
+                context.fillStyle = accent;
+                context.fill();
+            }
         }
         context.globalAlpha = 1;
     }
@@ -110,7 +133,7 @@ export function createSign(canvas: HTMLCanvasElement, firstWord: string): Sign {
     function onPointerMove(event: PointerEvent) {
         const box = canvas.getBoundingClientRect();
         pointerX = event.clientX - box.left;
-        pointerY = event.clientY - box.top;
+        pointerY = event.clientY - box.top - top;
     }
     const onPointerLeave = () => { pointerX = pointerY = -999; };
 
