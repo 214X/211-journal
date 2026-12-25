@@ -1,16 +1,14 @@
 {
     "tr": {
-        "intro": "Hakkımda daha fazlasını öğrenmek, çalışmalarımı görmek ya da bana ulaşmak istersen aşağıdaki rotayı takip edebilirsin.",
-        "start": { "text": "Anasayfa", "here": "şu anda buradasın" },
-        "blog": { "text": "Aklımdan geçenler", "label": "Bloglarımı oku" },
-        "gallery": { "text": "Gezdiğim yerler", "label": "Galeriye gir" },
-        "contact": { "text": "Söyleyeceğin varsa", "label": "Selam bırak!" }
+        "intro": "Hakkımda daha fazlasını öğrenmek, çalışmalarımı görmek ya da bana ulaşmak istersen aşağıdaki sayfalara göz atabilirsin.",
+        "blog": { "title": "Bloglar", "text": "Aklımdan geçenler" },
+        "gallery": { "title": "Galeri", "text": "Gezdiğim yerler" },
+        "contact": { "title": "Selam bırak!", "text": "Söyleyeceğin varsa" }
     },
     "en": {
-        "intro": "If you'd like to know more about me, see my work or get in touch, you can follow the route below.",
-        "start": { "text": "Home", "here": "you are here" },
-        "blog": { "text": "What's on my mind", "label": "Read my blog" },
-        "gallery": { "text": "Places I've been", "label": "Enter the gallery" },
-        "contact": { "text": "Anything to say?", "label": "Say hi!" }
+        "intro": "If you'd like to know more about me, see my work or get in touch, you can take a look at the pages below.",
+        "blog": { "title": "Blogs", "text": "What's on my mind" },
+        "gallery": { "title": "Gallery", "text": "Places I've been" },
+        "contact": { "title": "Say hi!", "text": "Anything to say?" }
     }
 }

@@ -1,6 +1,7 @@
-/* The end of the home page: a few words, and a dashed route that leads to the other pages. */
+/* The end of the home page: a few words, and a card for each of the other pages. */
 
 .guide {
+    container-type: inline-size;   /* the cards are laid out by the guide's own width */
     width: min(100% - var(--content-gutter) * 2, var(--content-width));
     margin-inline: auto;
     padding-bottom: 1rem;
@@ -13,201 +14,84 @@
     }
 }
 
-/* every place on the route is a share of this box, so the route fits any width */
-.route {
-    position: relative;
-    height: 23.5rem;
-    margin-top: 1.4rem;
+.cards {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1.6rem;
 }
 
-.way {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    fill: none;
-    stroke: var(--foreground);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    stroke-dasharray: 9 9;
-}
-
-.way path {
-    vector-effect: non-scaling-stroke;   /* the box stretches the way, but not its dashes */
-}
-
-.start,
-.stop {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-}
-
-/* the words beside a place, on its right … */
-.words {
-    position: absolute;
-    left: 1.6rem;
-    display: flex;
+/* narrow: the icon on the left, the words beside it */
+.card {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
     align-items: center;
     gap: 1.2rem;
-    width: max-content;
-    transform: translateY(-50%);
+    height: 100%;
+    padding: 1.15rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: border-color 0.2s;
 }
 
-/* … or on its left */
-.left .words {
-    left: auto;
-    right: 1.6rem;
-    text-align: right;
+.card:is(:hover, :focus-visible) {
+    border-color: var(--accent-text);
+}
+
+.card:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 3px;
+}
+
+/* 30 × 30 dots, and 2 empty rows above them: room for the wave (HEADROOM in createDotIcon.ts) */
+.icon {
+    display: block;
+    width: 100%;
+    aspect-ratio: 30 / 32;
+    margin-top: calc(-100% * 2 / 30);
+    color: var(--foreground-muted);   /* the faint dots; read by createDotIcon.ts */
+}
+
+.title,
+.text {
+    display: block;
+}
+
+.title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    transition: color 0.2s;
+}
+
+.card:is(:hover, :focus-visible) .title {
+    color: var(--accent-text);
 }
 
 .text {
-    font-size: var(--text-body);
-    line-height: 1.6;
+    margin-top: 0.3rem;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--foreground-muted);
 }
 
-/* ----- the start: a cross, "home", and a note written by hand like the globe's ----- */
-.start .words {
-    display: block;
-    left: 1.9rem;
-}
-
-.start .text {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.cross {
-    position: absolute;
-    width: 2.4rem;
-    max-width: none;   /* its place has no width of its own to limit it to */
-    transform: translate(-50%, -50%);
-    fill: none;
-    stroke: var(--accent-text);
-    stroke-width: 5;
-    stroke-linecap: round;
-}
-
-.house {
-    width: 1.15rem;
-    fill: var(--accent-text);
-}
-
-.here {
-    font-family: var(--font-hand);
-    font-size: 1.75rem;
-    font-weight: 700;
-    line-height: 1.1;
-    transform: rotate(-2deg);
-}
-
-/* ----- a stop: a ring that fills while its link is pointed at ----- */
-.stop::before {
-    content: "";
-    position: absolute;
-    width: 1rem;
-    height: 1rem;
-    border: 2.5px solid var(--accent-text);
-    border-radius: 50%;
-    background: var(--background);
-    transform: translate(-50%, -50%);
-    transition: background-color 0.2s;
-}
-
-.stop:has(a:hover, a:focus-visible)::before {
-    background: var(--accent-text);
-}
-
-.stop .text {
-    margin-bottom: 0.15rem;
-}
-
-.link {
-    display: inline-block;
-}
-
-.link:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 0.4rem;
-    border-radius: 4px;
-}
-
-/* the label: the red tilted link of the about text, written by hand */
-.label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45em;
-    padding: 0.2em 0.55em 0.25em;
-    background: var(--accent-text);
-    color: var(--accent-contrast);
-    font-family: var(--font-hand);
-    font-size: 1.45rem;
-    font-weight: 700;
-    line-height: 1.1;
-    white-space: nowrap;
-    transform: rotate(-2.5deg);
-    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-/* the dark theme's red is lighter, so the label text goes dark there */
-:global([data-theme="dark"]) .label {
-    color: var(--background);
-}
-
-.label svg {
-    flex: none;
-    width: 28px;
-    overflow: visible;
-}
-
-/* on hover the label straightens up, and its arrow stretches from the head on */
-.label circle {
-    transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
-    transition-delay: calc((8 - var(--column)) * 22ms);
-}
-
-.link:is(:hover, :focus-visible) .label {
-    transform: rotate(0deg) scale(1.05);
-}
-
-.link:is(:hover, :focus-visible) .label circle {
-    transform: translateX(calc(var(--column) * 1px));
-}
-
-.hand {
-    display: block;
-    width: 5.5rem;
-    aspect-ratio: 1;
-}
-
-@media (max-width: 600px) {
-    .route {
-        height: 26.5rem;
+/* wide: the three cards side by side, the icon above the words */
+@container (min-width: 560px) {
+    .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .words {
-        gap: 0.5rem;
-    }
-
-    .text {
-        font-size: 1rem;
-    }
-
-    .label {
-        font-size: 1.4rem;
-    }
-
-    .hand {
-        width: 4.8rem;
+    .card {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 1.1rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .stop::before,
-    .label,
-    .label circle {
+    .card,
+    .title {
         transition: none;
     }
 }
