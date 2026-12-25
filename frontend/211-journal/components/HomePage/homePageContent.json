@@ -73,23 +73,6 @@
                 {
                     "globe": true
                 }
-            ],
-            [
-                {
-                    "divider": true
-                }
-            ],
-            [
-                {
-                    "text": "Kafamdan geçenleri şimdilik yazı olarak burada paylaşıyorum. Yazdıklarıma "
-                },
-                {
-                    "text": "buradan",
-                    "href": "/blogs"
-                },
-                {
-                    "text": " ulaşabilirsin."
-                }
             ]
         ]
     },
@@ -166,23 +149,6 @@
             [
                 {
                     "globe": true
-                }
-            ],
-            [
-                {
-                    "divider": true
-                }
-            ],
-            [
-                {
-                    "text": "For now, I share what's on my mind here in writing. You can find what I've written "
-                },
-                {
-                    "text": "here",
-                    "href": "/blogs"
-                },
-                {
-                    "text": "."
                 }
             ]
         ]

@@ -1,0 +1,213 @@
+/* The end of the home page: a few words, and a dashed route that leads to the other pages. */
+
+.guide {
+    width: min(100% - var(--content-gutter) * 2, var(--content-width));
+    margin-inline: auto;
+    padding-bottom: 2.5rem;
+}
+
+/* as wide as the about text above (.aboutMeSection in HomePage.module.css) */
+@media (min-width: 768px) {
+    .guide {
+        width: calc(min(100% - var(--content-gutter) * 2, var(--content-width)) * 0.9 * 0.8);
+    }
+}
+
+/* every place on the route is a share of this box, so the route fits any width */
+.route {
+    position: relative;
+    height: 39rem;
+    margin-top: 2.6rem;
+}
+
+.way {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 9 9;
+}
+
+.way path {
+    vector-effect: non-scaling-stroke;   /* the box stretches the way, but not its dashes */
+}
+
+.start,
+.stop {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+}
+
+/* the words beside a place, on its right … */
+.words {
+    position: absolute;
+    left: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    width: max-content;
+    transform: translateY(-50%);
+}
+
+/* … or on its left */
+.left .words {
+    left: auto;
+    right: 1.6rem;
+    text-align: right;
+}
+
+.text {
+    font-size: var(--text-body);
+    line-height: 1.6;
+}
+
+/* ----- the start: a cross, "home", and a note written by hand like the globe's ----- */
+.start .words {
+    display: block;
+    left: 1.9rem;
+}
+
+.start .text {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.cross {
+    position: absolute;
+    width: 2.4rem;
+    max-width: none;   /* its place has no width of its own to limit it to */
+    transform: translate(-50%, -50%);
+    fill: none;
+    stroke: var(--accent-text);
+    stroke-width: 5;
+    stroke-linecap: round;
+}
+
+.house {
+    width: 1.15rem;
+    fill: var(--accent-text);
+}
+
+.here {
+    font-family: var(--font-hand);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    transform: rotate(-2deg);
+}
+
+/* ----- a stop: a ring that fills while its link is pointed at ----- */
+.stop::before {
+    content: "";
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    border: 2.5px solid var(--accent-text);
+    border-radius: 50%;
+    background: var(--background);
+    transform: translate(-50%, -50%);
+    transition: background-color 0.2s;
+}
+
+.stop:has(a:hover, a:focus-visible)::before {
+    background: var(--accent-text);
+}
+
+.stop .text {
+    margin-bottom: 0.35rem;
+}
+
+.link {
+    display: inline-block;
+}
+
+.link:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 0.4rem;
+    border-radius: 4px;
+}
+
+/* the label: the red tilted link of the about text, written by hand */
+.label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    padding: 0.2em 0.55em 0.25em;
+    background: var(--accent-text);
+    color: var(--accent-contrast);
+    font-family: var(--font-hand);
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+    transform: rotate(-2.5deg);
+    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* the dark theme's red is lighter, so the label text goes dark there */
+:global([data-theme="dark"]) .label {
+    color: var(--background);
+}
+
+.label svg {
+    flex: none;
+    width: 28px;
+    overflow: visible;
+}
+
+/* on hover the label straightens up, and its arrow stretches from the head on */
+.label circle {
+    transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+    transition-delay: calc((8 - var(--column)) * 22ms);
+}
+
+.link:is(:hover, :focus-visible) .label {
+    transform: rotate(0deg) scale(1.05);
+}
+
+.link:is(:hover, :focus-visible) .label circle {
+    transform: translateX(calc(var(--column) * 1px));
+}
+
+.hand {
+    display: block;
+    width: 6.5rem;
+    aspect-ratio: 1;
+}
+
+@media (max-width: 600px) {
+    .route {
+        height: 37rem;
+    }
+
+    .words {
+        gap: 0.5rem;
+    }
+
+    .text {
+        font-size: 1rem;
+    }
+
+    .label {
+        font-size: 1.4rem;
+    }
+
+    .hand {
+        width: 4.8rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stop::before,
+    .label,
+    .label circle {
+        transition: none;
+    }
+}

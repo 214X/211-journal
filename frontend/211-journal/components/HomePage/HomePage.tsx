@@ -5,6 +5,7 @@ import homePageContent from './homePageContent.json';
 import styles from "./HomePage.module.css"
 import { Link } from "@/i18n/navigation";
 import HomeHero from "./HomeHero/HomeHero";
+import Guide from "./Guide/Guide";
 import Profile from "./Profile/Profile";
 import LiveAge from "@/components/LiveAge/LiveAge";
 import BeyogluGlobe from "@/components/BeyogluGlobe/BeyogluGlobe";
@@ -70,6 +71,7 @@ export default async function HomePage() {
 
                 </section>
             </section>
+            <Guide/>
         </div>
     )
 }
