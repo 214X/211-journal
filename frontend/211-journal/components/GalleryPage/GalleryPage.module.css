@@ -53,6 +53,11 @@
     align-items: end;   /* piles differ in height: their titles stay on one line */
 }
 
+/* an odd last pile is alone on its row: it stands in the middle of the page */
+.albums > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
 /* the list is a container, so a pile can tell when it is alone on its row (AlbumStack.module.css) */
 .albums {
     container: albums / inline-size;

@@ -1,6 +1,6 @@
 .album {
     position: relative;
-    margin: 0;
+    margin: 0 auto;   /* centered in its column */
     width: 100%;
     max-width: 29rem;   /* never bigger than on a wide screen */
     container-type: inline-size;   /* the photos are sized by the album's width (cqi) */
@@ -23,8 +23,10 @@
     aspect-ratio: var(--ratio);
 }
 
+/* a pile narrower than the album stands in the middle, its title under it */
 .stack {
     position: relative;
+    margin-inline: auto;
 }
 
 /* the cards lie on one center point and spread from there */
@@ -61,6 +63,7 @@
 .meta {
     /* the tilted cards poke out below the pile, so the gap grows with it */
     margin-top: calc(6% + 1rem);
+    text-align: center;
 }
 
 .title {
@@ -96,7 +99,7 @@
     background: transparent;
     font: inherit;
     color: inherit;
-    text-align: start;
+    text-align: center;
     cursor: pointer;
 }
 
@@ -124,23 +127,12 @@
 @container albums (max-width: 35.99rem) {
     .album {
         width: 70%;
-        margin-inline: auto;   /* the pile and its title move together, centered in the row */
     }
 
     .stack,
     .card {
         --wide: 100cqi;
         --tall: 87cqi;
-    }
-
-    /* a portrait pile is narrower than the album: it stands in the middle, its title under it */
-    .stack {
-        margin-inline: auto;
-    }
-
-    .meta,
-    .open {
-        text-align: center;
     }
 }
 
