@@ -66,19 +66,21 @@ export default function HeroCover({ t, track }: HeroCoverProps) {
 
                 <div className={styles.intro}>
                     <p className={styles.lead}>
-                        {t.words.map((word, i) => {
-                            const Icon = icons[i];
-                            return (
-                                <Fragment key={word}>
-                                    <span className={styles.keep}>
-                                        <button type="button" className={styles.word} aria-pressed={i === at} onClick={() => pick(i)}>
-                                            {word}<Icon/>
-                                        </button>
-                                        {i < t.words.length - 1 ? "," : "."}
-                                    </span>{" "}
-                                </Fragment>
-                            );
-                        })}
+                        <span className={styles.words} style={{ "--letters": t.words.join("").length } as React.CSSProperties}>
+                            {t.words.map((word, i) => {
+                                const Icon = icons[i];
+                                return (
+                                    <Fragment key={word}>
+                                        <span className={styles.keep}>
+                                            <button type="button" className={styles.word} aria-pressed={i === at} onClick={() => pick(i)}>
+                                                {word}<Icon/>
+                                            </button>
+                                            {i < t.words.length - 1 ? "," : "."}
+                                        </span>{" "}
+                                    </Fragment>
+                                );
+                            })}
+                        </span>
                         {t.leadRest}
                     </p>
                     {/* two buttons on phones and tablets; on desktop a link and the line under it */}

@@ -337,6 +337,14 @@ a.piece:hover .name {
     text-align: center;   /* like the card above it */
 }
 
+/* the three words are always one line of their own: when they do not fit at the text's size, they get smaller.
+   A letter is about 0.56em wide, and the icons, commas and spaces take about 5em */
+.words {
+    display: block;
+    font-size: min(1em, 100cqw / (var(--letters) * 0.56 + 5));
+    white-space: nowrap;
+}
+
 /* a word and the comma after it stay together */
 .keep {
     white-space: nowrap;
@@ -650,6 +658,13 @@ a:hover > .open .arrow {
         font-size: 1.2rem;
         line-height: 1.55;
         text-wrap: pretty;
+    }
+
+    /* the column is narrow here, so the words flow with the rest of the text */
+    .words {
+        display: inline;
+        font-size: inherit;
+        white-space: normal;
     }
 
     .actions {
