@@ -19,7 +19,11 @@ const WAVE_EVERY = 3;    // seconds from one wave to the next
 const WAVE_TIME = 1.8;   // seconds a wave takes to cross the word
 const WAVE_REACH = 10;   // columns that are up on each side of the wave's top
 const WAVE_LIFT = 2.5;   // rows the dots rise
+const RED_REACH = 28;    // columns over which the wave's red fades out on each side: wider than the wave itself
 const HEADROOM = 0.2;    // empty space above the sign for the wave, as a share of its height: same as in the .sign classes
+
+/** 1 at the middle of the wave, falling softly to 0 at a distance of 1. */
+const hill = (distance: number) => distance > 1 ? 0 : 0.5 + 0.5 * Math.cos(distance * Math.PI);
 
 export function createSign(canvas: HTMLCanvasElement, firstWord: string): Sign {
     const context = canvas.getContext("2d")!;
@@ -89,8 +93,8 @@ export function createSign(canvas: HTMLCanvasElement, firstWord: string): Sign {
         context.setTransform(scale, 0, 0, scale, 0, top * scale);
         context.clearRect(0, -top, width, top + height);
 
-        // the wave starts before the word and ends after it
-        const waveAt = (clock % WAVE_EVERY) / WAVE_TIME * (wordEnd + 2 * WAVE_REACH) - WAVE_REACH;
+        // the wave starts so far before the word that its red comes in softly, and runs on past the end
+        const waveAt = (clock % WAVE_EVERY) / WAVE_TIME * (wordEnd + 2 * WAVE_REACH) - RED_REACH;
 
         const settle = 1 - Math.exp(-dt * 14);
         for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
@@ -104,15 +108,15 @@ export function createSign(canvas: HTMLCanvasElement, firstWord: string): Sign {
             const away = Math.exp(-((distance / cell) ** 2) * 0.03) * cell * 1.3;
             const swell = calm ? 0 : 0.04 * Math.sin(column * 0.35 + row * 0.5 - clock * 2);
 
-            const fromWave = Math.abs(column - waveAt) / WAVE_REACH;
-            const wave = calm || fromWave > 1 ? 0 : v * (0.5 + 0.5 * Math.cos(fromWave * Math.PI));
+            const fromWave = Math.abs(column - waveAt);
+            const wave = calm ? 0 : v * hill(fromWave / WAVE_REACH);
 
             context.globalAlpha = 0.35 + 0.65 * v;   // the empty places stay faint, so the word stands out
             context.fillStyle = v < 0.3 ? field : red ? accent : foreground;
             context.beginPath();
             context.arc(x + dx / distance * away, y + dy / distance * away - wave * WAVE_LIFT * cell, cell * (0.13 + swell * (1 - v) + 0.35 * v), 0, 7);
             context.fill();
-            const redness = Math.min(1, wave * 2 - 0.5);   // only the upper part of the wave is red
+            const redness = calm ? 0 : v * hill(fromWave / RED_REACH);
             if (redness > 0) {   // over the dot's own color, so it fades in and out
                 context.globalAlpha = redness;
                 context.fillStyle = accent;
