@@ -7,7 +7,7 @@ import type { Track } from "@/lib/spotify";
 
 import type homeHeroContent from "./homeHeroContent.json";
 import { createDots, type Dots } from "./createDots";
-import { HeadphonesIcon, CodeIcon, BookIcon } from "./icons";
+import { HeadphonesIcon, GearIcon, BulbIcon } from "./icons";
 import styles from "./HomeHero.module.css";
 
 type HeroCoverProps = {
@@ -20,7 +20,7 @@ type HeroCoverProps = {
 type Piece = { kind: string; title: string; text: string; link?: string; href?: string; cover?: string };
 
 // one icon per word in "words", in the same order; the dots draw the same three
-const icons = [HeadphonesIcon, CodeIcon, BookIcon];
+const icons = [HeadphonesIcon, GearIcon, BulbIcon];
 
 export default function HeroCover({ t, track }: HeroCoverProps) {
     const [at, setAt] = useState(0);   // which word it is the turn of
