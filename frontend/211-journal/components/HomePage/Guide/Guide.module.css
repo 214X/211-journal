@@ -3,7 +3,7 @@
 .guide {
     width: min(100% - var(--content-gutter) * 2, var(--content-width));
     margin-inline: auto;
-    padding-bottom: 2.5rem;
+    padding-bottom: 1rem;
 }
 
 /* as wide as the about text above (.aboutMeSection in HomePage.module.css) */
@@ -16,8 +16,8 @@
 /* every place on the route is a share of this box, so the route fits any width */
 .route {
     position: relative;
-    height: 39rem;
-    margin-top: 2.6rem;
+    height: 23.5rem;
+    margin-top: 1.4rem;
 }
 
 .way {
@@ -121,7 +121,7 @@
 }
 
 .stop .text {
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.15rem;
 }
 
 .link {
@@ -178,13 +178,13 @@
 
 .hand {
     display: block;
-    width: 6.5rem;
+    width: 5.5rem;
     aspect-ratio: 1;
 }
 
 @media (max-width: 600px) {
     .route {
-        height: 37rem;
+        height: 26.5rem;
     }
 
     .words {
