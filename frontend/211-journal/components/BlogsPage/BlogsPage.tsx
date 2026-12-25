@@ -19,10 +19,10 @@ export default async function BlogsPage() {
                 <p className={styles.intro}>{t.intro}</p>
             </header>
             <ul>
-                {posts.map(({ slug, date, content }) => (
+                {posts.map(({ slug, date, title }) => (
                     <li key={slug} className={styles.row}>
                         <Link href={`/blogs/${slug}`} className={styles.link}>
-                            <span className={styles.name}>{getContent(content, locale).title}</span>
+                            <span className={styles.name}>{getContent(title, locale)}</span>
                             <time dateTime={date} className={styles.date}>{formatDate(date, locale)}</time>
                         </Link>
                     </li>

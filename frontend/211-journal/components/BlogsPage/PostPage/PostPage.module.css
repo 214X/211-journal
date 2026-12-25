@@ -57,7 +57,7 @@
     margin-top: 1.25rem;
 }
 
-.body > .heading {
+.heading {
     font-family: var(--font-display);
     font-size: 1.6rem;
     font-weight: 700;
@@ -70,7 +70,7 @@
 }
 
 /* one big red line */
-.body > .highlight {
+.highlight {
     margin-block: 2.25rem;
     font-family: var(--font-display);
     font-size: clamp(2rem, 6cqw, 3rem);
