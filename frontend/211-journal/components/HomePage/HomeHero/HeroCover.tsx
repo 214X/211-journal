@@ -14,8 +14,8 @@ type HeroCoverProps = {
     t: (typeof homeHeroContent)["tr"];
     /** The last song played, or null when Spotify does not answer. */
     track: Track | null;
-    /** The latest blog post. */
-    post: { title: string; href: string };
+    /** The title of the latest blog post. */
+    postTitle: string;
 };
 
 /** What the card shows for one word. Without a text, the title may take its line too. */
@@ -24,7 +24,7 @@ type Piece = { kind: string; title: string; text?: string; link?: string; href?:
 // one icon per word in "words", in the same order; the dots draw the same three
 const icons = [HeadphonesIcon, GearIcon, BulbIcon];
 
-export default function HeroCover({ t, track, post }: HeroCoverProps) {
+export default function HeroCover({ t, track, postTitle }: HeroCoverProps) {
     const [at, setAt] = useState(0);   // which word it is the turn of
 
     const coverRef = useRef<HTMLDivElement>(null);
@@ -51,7 +51,7 @@ export default function HeroCover({ t, track, post }: HeroCoverProps) {
             ? { kind: t.song.kind, title: track.title, text: track.artist, link: t.song.link, href: track.url, cover: track.coverUrl }
             : { kind: t.song.kind, title: t.song.missingTitle, text: t.song.missingText },
         t.project,
-        { ...t.blog, ...post },
+        { ...t.blog, title: postTitle, href: "/blogs" },
     ];
 
     return (

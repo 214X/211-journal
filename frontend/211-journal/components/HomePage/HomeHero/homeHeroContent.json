@@ -21,7 +21,7 @@
         },
         "blog": {
             "kind": "Son blog yazım",
-            "link": "Yazıyı oku"
+            "link": "Bloglara git"
         }
     },
     "en": {
@@ -46,7 +46,7 @@
         },
         "blog": {
             "kind": "My latest blog post",
-            "link": "Read the post"
+            "link": "Go to the blogs"
         }
     }
 }

@@ -18,7 +18,7 @@ export default async function HomeHero() {
         <HeroCover
             t={getContent(homeHeroContent, locale)}
             track={track}
-            post={{ title: getContent(latest.title, locale), href: `/blogs/${latest.slug}` }}
+            postTitle={getContent(latest.title, locale)}
         />
     );
 }
