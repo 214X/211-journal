@@ -20,10 +20,8 @@
             "text": "Şu an gezdiğin site"
         },
         "blog": {
-            "kind": "Blog",
-            "title": "211 Journal’ı neden açtım?",
-            "text": "İlk yazı",
-            "link": "Bloglara git"
+            "kind": "Son blog yazım",
+            "link": "Yazıyı oku"
         }
     },
     "en": {
@@ -47,10 +45,8 @@
             "text": "The site you're on"
         },
         "blog": {
-            "kind": "Blog",
-            "title": "Why did I start 211 Journal?",
-            "text": "The first post",
-            "link": "Go to the blogs"
+            "kind": "My latest blog post",
+            "link": "Read the post"
         }
     }
 }

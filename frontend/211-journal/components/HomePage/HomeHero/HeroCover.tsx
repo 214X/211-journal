@@ -14,15 +14,17 @@ type HeroCoverProps = {
     t: (typeof homeHeroContent)["tr"];
     /** The last song played, or null when Spotify does not answer. */
     track: Track | null;
+    /** The latest blog post. */
+    post: { title: string; href: string };
 };
 
-/** What the card shows for one word. */
-type Piece = { kind: string; title: string; text: string; link?: string; href?: string; cover?: string };
+/** What the card shows for one word. Without a text, the title may take its line too. */
+type Piece = { kind: string; title: string; text?: string; link?: string; href?: string; cover?: string };
 
 // one icon per word in "words", in the same order; the dots draw the same three
 const icons = [HeadphonesIcon, GearIcon, BulbIcon];
 
-export default function HeroCover({ t, track }: HeroCoverProps) {
+export default function HeroCover({ t, track, post }: HeroCoverProps) {
     const [at, setAt] = useState(0);   // which word it is the turn of
 
     const coverRef = useRef<HTMLDivElement>(null);
@@ -49,7 +51,7 @@ export default function HeroCover({ t, track }: HeroCoverProps) {
             ? { kind: t.song.kind, title: track.title, text: track.artist, link: t.song.link, href: track.url, cover: track.coverUrl }
             : { kind: t.song.kind, title: t.song.missingTitle, text: t.song.missingText },
         t.project,
-        { ...t.blog, href: "/blogs" },
+        { ...t.blog, ...post },
     ];
 
     return (
@@ -135,8 +137,8 @@ function PieceView({ piece }: { piece: Piece }) {
                     <Image src={cover} alt="" width={80} height={80} loading="eager" className={styles.sleeve}/>
                 </span>
             )}
-            <span className={styles.name}>{title}</span>
-            <span className={styles.text}>{text}</span>
+            <span className={`${styles.name} ${text ? "" : styles.long}`}>{title}</span>
+            {text && <span className={styles.text}>{text}</span>}
             {link && <span className={styles.open}>{link} <span className={styles.arrow}>→</span></span>}
         </>
     );
