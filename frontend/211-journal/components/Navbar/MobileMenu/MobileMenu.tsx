@@ -6,6 +6,7 @@ import { useTheme } from "next-themes";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { getContent, Locale } from "@/i18n/getContent";
 import { revealTheme } from "../ThemeButton/revealTheme";
+import { useFullScreenMenu } from "./useFullScreenMenu";
 import { MoonIcon, SunIcon } from "./icons";
 import navbarContent from "../navbarContent.json";
 import navbarStyles from "../Navbar.module.css";
@@ -18,8 +19,6 @@ type MobileMenuProps = {
 /* ms; both match MobileMenu.module.css */
 const CLOSE_TIME = 500;    // the closing .circle
 const SWITCH_TIME = 760;   // the names of the old language leaving, until the last one has gone
-
-const SCROLL_KEYS = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
 
 /* While the menu is open, the icons play their hover animations one after the other, again and again.
    Each has the length of its animation in Navbar.module.css (ms). */
@@ -72,49 +71,7 @@ export default function MobileMenu({ links }: MobileMenuProps) {
         setKeepOpen(false);
     }, []);
 
-    // While open, the page behind does not scroll. Only the scrolling is blocked: with
-    // "overflow: hidden" the page would shift where a scrollbar takes room.
-    useEffect(() => {
-        if (!open) return;
-
-        const onMove = (event: WheelEvent | TouchEvent) => {
-            const panel = panelRef.current;
-            const panelScrolls = panel !== null && panel.scrollHeight > panel.clientHeight;   // on a very low screen
-            const zooms = "touches" in event ? event.touches.length > 1 : event.ctrlKey;
-            if (!panelScrolls && !zooms) event.preventDefault();
-        };
-        const onScrollKey = (event: KeyboardEvent) => {
-            if (SCROLL_KEYS.includes(event.key)) event.preventDefault();
-        };
-        document.addEventListener("wheel", onMove, { passive: false });
-        document.addEventListener("touchmove", onMove, { passive: false });
-        document.addEventListener("keydown", onScrollKey);
-        return () => {
-            document.removeEventListener("wheel", onMove);
-            document.removeEventListener("touchmove", onMove);
-            document.removeEventListener("keydown", onScrollKey);
-        };
-    }, [open]);
-
-    // while open: Esc closes, and so does a window wide enough for the navbar
-    useEffect(() => {
-        if (!open) return;
-
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (event.key !== "Escape") return;
-            setOpen(false);
-            toggleRef.current?.focus();
-        };
-        const wide = window.matchMedia("(min-width: 1150px)");
-        const onWide = () => setOpen(false);
-
-        document.addEventListener("keydown", onKeyDown);
-        wide.addEventListener("change", onWide);
-        return () => {
-            document.removeEventListener("keydown", onKeyDown);
-            wide.removeEventListener("change", onWide);
-        };
-    }, [open]);
+    useFullScreenMenu({ open, setOpen, panelRef, toggleRef });
 
     // they rest while a page is loading, so only its spinner moves
     useEffect(() => {
