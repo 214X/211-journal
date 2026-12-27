@@ -34,11 +34,94 @@ export function PostBody({ children }: Children) {
     return <div className={styles.body}>{children}</div>;
 }
 
-export function Heading({ children }: Children) {
-    return <h2 className={styles.heading}>{children}</h2>;
+/** With an id, links on the page can jump to it. */
+export function Heading({ id, children }: Children & { id?: string }) {
+    return <h2 id={id} className={styles.heading}>{children}</h2>;
+}
+
+/** A smaller heading for a part of a section. */
+export function SubHeading({ children }: Children) {
+    return <h3 className={styles.subHeading}>{children}</h3>;
 }
 
 /** One big red line. */
 export function Highlight({ children }: Children) {
     return <p className={styles.highlight}>{children}</p>;
+}
+
+/** The one sentence to remember from a section, big, red and centered. */
+export function KeySentence({ children }: Children) {
+    return <p className={styles.keySentence}>{children}</p>;
+}
+
+/** A centered list of big red words in the font of code. A word with a section jumps to the heading with that id. */
+export function CodeWords({ words }: { words: { word: string; section?: string }[] }) {
+    return (
+        <ul className={styles.codeWords}>
+            {words.map(({ word, section }) => <li key={word}>{section ? <a href={`#${section}`}>{word}</a> : word}</li>)}
+        </ul>
+    );
+}
+
+/** A sentence that matters, underlined inside a paragraph. */
+export function Underline({ children }: Children) {
+    return <em className={styles.underline}>{children}</em>;
+}
+
+/** A link to another site, opened in a new tab. */
+export function ExternalLink({ href, children }: Children & { href: string }) {
+    return <a href={href} target="_blank" rel="noopener noreferrer" className={styles.externalLink}>{children}</a>;
+}
+
+/** A few red words inside a paragraph. */
+export function RedWords({ children }: Children) {
+    return <em className={styles.redWords}>{children}</em>;
+}
+
+/** The name of the section that comes next, said at the end of the one before it. */
+export function NextSection({ children }: Children) {
+    return <strong className={styles.nextSection}>{children}</strong>;
+}
+
+/** A word of code inside a paragraph. */
+export function Code({ children }: Children) {
+    return <code className={styles.code}>{children}</code>;
+}
+
+/** A small table. The first cell of every row names the row. */
+export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+    return (
+        <table className={styles.table}>
+            <thead>
+                <tr>{head.map((cell, i) => <th key={i} scope="col">{cell}</th>)}</tr>
+            </thead>
+            <tbody>
+                {rows.map(([name, ...cells], i) => (
+                    <tr key={i}>
+                        <th scope="row">{name}</th>
+                        {cells.map((cell, j) => <td key={j}>{cell}</td>)}
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    );
+}
+
+/** A short list inside the text. */
+export function List({ items }: { items: string[] }) {
+    return (
+        <ul className={styles.list}>
+            {items.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+    );
+}
+
+/** Something long that stays closed until the reader asks for it. */
+export function Foldable({ label, children }: Children & { label: string }) {
+    return (
+        <details className={styles.foldable}>
+            <summary>{label}</summary>
+            {children}
+        </details>
+    );
 }

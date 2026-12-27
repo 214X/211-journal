@@ -1,0 +1,14 @@
+{
+    "tr": {
+        "open": "Korumasız",
+        "openAlt": "Ortada duran veri, dışarıdan her müdahalede biraz daha bozuluyor.",
+        "capsule": "Kapsüllenmiş",
+        "capsuleAlt": "Kapsülün kapısındaki bekçi gelen hediyeyi kontrol edip içeri alıyor, içerideki yardımcı da onu veriye veriyor. Bomba geri çevriliyor, duvarlara uzanan imleçler sekip gidiyor."
+    },
+    "en": {
+        "open": "Unprotected",
+        "openAlt": "Data sitting in the open breaks a little more with every poke from the outside.",
+        "capsule": "Encapsulated",
+        "capsuleAlt": "A guard at the capsule's door checks a gift and lets it in, and a helper inside hands it to the data. A bomb is turned away, and the cursors reaching for the walls bounce off."
+    }
+}

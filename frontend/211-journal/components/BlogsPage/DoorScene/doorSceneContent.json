@@ -1,0 +1,16 @@
+{
+    "tr": {
+        "alt": "“Kapıyı aç” isteği üç arabaya birden gidiyor. Otomobilin kapısı dışa açılıyor, spor arabanınki yukarı kalkıyor, minibüsünki yana kayıyor.",
+        "request": "Kapıyı aç",
+        "sedan": "Otomobil",
+        "sportsCar": "Spor araba",
+        "minibus": "Minibüs"
+    },
+    "en": {
+        "alt": "The request “Open the door” goes to three cars at once. The door of the sedan swings outward, the door of the sports car lifts up, and the door of the minibus slides to the side.",
+        "request": "Open the door",
+        "sedan": "Sedan",
+        "sportsCar": "Sports car",
+        "minibus": "Minibus"
+    }
+}

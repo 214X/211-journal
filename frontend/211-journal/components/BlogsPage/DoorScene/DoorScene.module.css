@@ -1,0 +1,166 @@
+/* The drawing is in DoorScene.tsx, its colors and its movement are here.
+   One loop of 9s: the request is pressed (0.7s), reaches the cars (1.2s to 2.8s),
+   the doors open (3.2s to 4.1s), stay open, and close again (7.2s to 7.9s). */
+.scene {
+    --paper: #ffffff;
+    --ink: var(--foreground);
+
+    container-type: inline-size;
+    margin-block: 2rem;
+}
+
+:global([data-theme="dark"]) .scene {
+    --paper: var(--surface-hover);
+}
+
+.scene svg {
+    display: block;
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+}
+
+/* ----- drawing ----- */
+.label {
+    fill: var(--ink);
+    font-size: 25px;   /* the drawing is half its size on phones */
+    font-weight: 600;
+    text-anchor: middle;
+}
+
+@container (min-width: 32rem) {
+    .label { font-size: 18px; }
+}
+
+.ink { fill: var(--ink); }
+.paper { fill: var(--paper); }
+.glass { fill: #d4d8dc; }
+
+.outlined,
+.metal,
+.inside {
+    stroke: var(--ink);
+    stroke-width: 3.5;
+    stroke-linejoin: round;
+}
+
+.outlined { fill: var(--paper); }
+.metal { fill: var(--accent); }
+.inside { fill: #2a1717; }
+
+.line,
+.seat,
+.gleam {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.line {
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.seat {
+    stroke: #d98f8f;
+    stroke-width: 6;
+}
+
+.gleam {
+    stroke: #f6dede;
+    stroke-width: 4;
+}
+
+.signal {
+    fill: #efb027;
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.road {
+    fill: none;
+    stroke: var(--foreground-muted);
+    stroke-width: 3;
+    stroke-dasharray: 1 9;
+    stroke-linecap: round;
+}
+
+/* ----- movement ----- */
+.request { animation: request 9s linear infinite; }
+.signal { animation: signal 9s linear infinite; }
+.hop { animation: hop 9s linear infinite; }
+
+/* the doors turn around their hinges at the front */
+.swing {
+    transform-origin: 27px -5px;
+    animation: swing 9s ease-in-out infinite;
+}
+
+.lift {
+    transform-origin: 25px -8px;
+    animation: lift 9s ease-in-out infinite;
+}
+
+.slide { animation: slide 9s ease-in-out infinite; }
+
+.scene svg [class] {
+    animation-play-state: paused;
+}
+
+.scene[data-playing="true"] svg [class] {
+    animation-play-state: running;
+}
+
+/* less motion: a still picture with the three doors open */
+@media (prefers-reduced-motion: reduce) {
+    .scene[data-playing] svg [class] {
+        animation-delay: -5.5s;
+        animation-play-state: paused;
+    }
+}
+
+@keyframes request {
+    0%, 8% { transform: none; }
+    10% { transform: scale(0.92); }
+    13% { transform: scale(1.07); }
+    16%, 100% { transform: none; }
+}
+
+@keyframes signal {
+    0%, 13% { transform: translate(340px, 66px); opacity: 0; }
+    14% { transform: translate(340px, 70px); opacity: 1; }
+    18% { transform: translate(340px, 104px); }
+    27% { transform: translate(var(--x), 104px); }
+    31% { transform: translate(var(--x), 138px); opacity: 1; }
+    32%, 100% { transform: translate(var(--x), 144px); opacity: 0; }
+}
+
+@keyframes hop {
+    0%, 31% { transform: none; }
+    33% { transform: translateY(3px) scale(1.03, 0.95); }
+    36% { transform: translateY(-5px); }
+    39%, 100% { transform: none; }
+}
+
+@keyframes swing {
+    0%, 35% { transform: none; }
+    43% { transform: skewY(9deg) scaleX(-0.72); }
+    46%, 80% { transform: skewY(8deg) scaleX(-0.62); }
+    88%, 100% { transform: none; }
+}
+
+@keyframes lift {
+    0%, 35% { transform: none; }
+    43% { transform: rotate(67deg); }
+    46%, 80% { transform: rotate(60deg); }
+    88%, 100% { transform: none; }
+}
+
+@keyframes slide {
+    0%, 35% { transform: none; }
+    43% { transform: translateX(-39px); }
+    46%, 80% { transform: translateX(-36px); }
+    88%, 100% { transform: none; }
+}

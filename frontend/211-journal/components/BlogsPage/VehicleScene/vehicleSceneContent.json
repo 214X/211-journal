@@ -1,0 +1,20 @@
+{
+    "tr": {
+        "alt": "Üstteki araç, gövdesini ve tekerleklerini aşağıya gönderiyor. Otomobil, kamyon ve itfaiye aracı bunları alıp üzerine kendi parçasını ekliyor. Üstteki aracın farı yanınca hepsinin farı yanıyor.",
+        "base": "Araç",
+        "car": "Otomobil",
+        "truck": "Kamyon",
+        "fireTruck": "İtfaiye aracı",
+        "shared": "Yukarıdan gelen",
+        "own": "Kendine özgü"
+    },
+    "en": {
+        "alt": "The vehicle at the top sends its body and wheels down. The car, the truck and the fire truck take them and add their own part on top. When the light of the vehicle at the top turns on, all of theirs turn on.",
+        "base": "Vehicle",
+        "car": "Car",
+        "truck": "Truck",
+        "fireTruck": "Fire truck",
+        "shared": "Comes from the top",
+        "own": "Its own"
+    }
+}

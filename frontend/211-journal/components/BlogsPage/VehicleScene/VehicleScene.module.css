@@ -1,0 +1,243 @@
+/* The drawing is in VehicleScene.tsx, its colors and its movement are here.
+   One loop of 15s: the bodies come down (0.8s to 4.7s), the parts drop (5s to 7s),
+   a lamp is added to the base (7.5s to 8.8s), only then it reaches the others (9.9s to 12s),
+   the vehicles drive away (13.4s to 14.4s). */
+.scene {
+    --paper: #ffffff;
+    --ink: var(--foreground);
+    --light: #efb027;
+
+    container-type: inline-size;
+    margin-block: 2rem;
+}
+
+:global([data-theme="dark"]) .scene {
+    --paper: var(--surface-hover);
+}
+
+.scene svg {
+    display: block;
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+}
+
+.scene figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.5rem;
+    margin-top: 1rem;
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--foreground-muted);
+}
+
+/* the key to the two colors */
+.shared::before,
+.own::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 0.75em;
+    margin-right: 0.5em;
+    border: 2px solid var(--ink);
+    border-radius: 0.25em;
+    background: var(--accent);
+}
+
+.own::before { background: var(--paper); }
+
+/* ----- drawing ----- */
+.name {
+    fill: var(--ink);
+    font-size: 26px;   /* the drawing is half its size on phones */
+    font-weight: 600;
+    text-anchor: middle;
+}
+
+@container (min-width: 32rem) {
+    .name { font-size: 18px; }
+}
+
+.ink { fill: var(--ink); }
+.paper { fill: var(--paper); }
+
+.body {
+    fill: var(--accent);
+    stroke: var(--ink);
+    stroke-width: 4;
+}
+
+.outlined {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-linejoin: round;
+}
+
+.glass {
+    fill: var(--ink);
+    opacity: 0.16;
+}
+
+.line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.spokes {
+    fill: none;
+    stroke: var(--paper);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+.gleam {
+    fill: none;
+    stroke: #f6dede;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.beam {
+    fill: var(--light);
+    opacity: 0.55;
+}
+
+.siren,
+.signal {
+    fill: var(--light);
+    stroke: var(--ink);
+    stroke-width: 3;
+}
+
+.road {
+    fill: none;
+    stroke: var(--foreground-muted);
+    stroke-width: 3;
+    stroke-dasharray: 1 9;
+    stroke-linecap: round;
+}
+
+/* ----- movement ----- */
+.spin { animation: spin 1.6s linear infinite; }
+.bob { animation: bob 0.9s ease-in-out infinite; }
+.press { animation: press 15s linear infinite; }
+.ride { animation: ride 15s linear infinite; }
+.part { animation: part 15s linear var(--delay) infinite backwards; }
+.hop { animation: hop 15s linear var(--delay) infinite backwards; }
+.baseLamp { animation: baseLamp 15s linear infinite; }
+.baseBeam { animation: baseBeam 15s linear infinite; }
+.memberLamp { animation: memberLamp 15s linear infinite; }
+.memberBeam { animation: memberBeam 15s linear infinite; }
+.signal { animation: signal 15s linear infinite; }
+
+.scene svg [class] {
+    animation-play-state: paused;
+}
+
+.scene[data-playing="true"] svg [class] {
+    animation-play-state: running;
+}
+
+/* less motion: a still picture of the whole family with its lights on */
+@media (prefers-reduced-motion: reduce) {
+    .scene[data-playing] svg [class] {
+        animation-delay: -12.75s;
+        animation-play-state: paused;
+    }
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes bob {
+    50% { transform: translateY(-2.5px); }
+}
+
+/* the base: squeezes the bodies out, hops when its lamp is put on */
+@keyframes press {
+    0%, 3% { transform: none; }
+    5% { transform: scale(1.1, 0.84); }
+    8% { transform: scale(0.95, 1.07); }
+    10%, 54% { transform: none; }
+    55% { transform: translate(-3px, 2px); }
+    57% { transform: translateY(-8px); }
+    59%, 100% { transform: none; }
+}
+
+/* a body: small on the road, full size when it lands, drives away at the end */
+@keyframes ride {
+    0%, 5% { transform: translate(340px, 112px) scale(0.2); opacity: 0; }
+    7% { transform: translate(340px, 128px) scale(0.42); opacity: 1; }
+    11% { transform: translate(340px, 170px) scale(0.42); }
+    20% { transform: translate(var(--x), 170px) scale(0.42); }
+    27% { transform: translate(var(--x), 296px) scale(0.42); }
+    29.5% { transform: translate(var(--x), 304px) scale(1.12, 0.94); }
+    31.5%, 89% { transform: translate(var(--x), 310px); opacity: 1; }
+    90.5% { transform: translate(calc(var(--x) - 8px), 310px); opacity: 1; }
+    96%, 100% { transform: translate(calc(var(--x) + 95px), 310px); opacity: 0; }
+}
+
+@keyframes part {
+    0%, 33% { transform: translateY(-75px); opacity: 0; }
+    35% { transform: translateY(-70px); opacity: 1; }
+    38% { transform: none; }
+    39.5% { transform: translateY(-7px); }
+    41%, 97% { transform: none; opacity: 1; }
+    97.1%, 100% { opacity: 0; }
+}
+
+@keyframes hop {
+    0%, 37.8% { transform: none; }
+    38.8% { transform: translateY(4px) scale(1.05, 0.92); }
+    41% { transform: translateY(-8px); }
+    43%, 100% { transform: none; }
+}
+
+/* a new lamp flies in and lands on the base... */
+@keyframes baseLamp {
+    0%, 49% { transform: translate(60px, -30px) scale(1.5); opacity: 0; }
+    50.5% { transform: translate(52px, -28px) scale(1.5); opacity: 1; }
+    54% { transform: none; }
+    55% { transform: scale(1.4); }
+    56.5%, 94% { transform: none; opacity: 1; }
+    96%, 100% { transform: none; opacity: 0; }
+}
+
+/* ...and later pops on every member */
+@keyframes memberLamp {
+    0%, 77.5% { transform: scale(0); }
+    78.7% { transform: scale(1.5); }
+    79.7%, 100% { transform: scale(1); }
+}
+
+/* the beams flicker once before they stay on */
+@keyframes baseBeam {
+    0%, 57.5% { opacity: 0; }
+    58% { opacity: 1; }
+    58.6% { opacity: 0.2; }
+    59.2%, 93% { opacity: 1; }
+    94%, 100% { opacity: 0; }
+}
+
+@keyframes memberBeam {
+    0%, 79.7% { opacity: 0; }
+    80.2% { opacity: 1; }
+    80.8% { opacity: 0.2; }
+    81.4%, 100% { opacity: 1; }
+}
+
+@keyframes signal {
+    0%, 65% { transform: translate(340px, 124px); opacity: 0; }
+    66% { transform: translate(340px, 128px); opacity: 1; }
+    69% { transform: translate(340px, 170px); }
+    74.5% { transform: translate(var(--x), 170px); }
+    77% { transform: translate(var(--x), 226px); opacity: 1; }
+    78%, 100% { transform: translate(var(--x), 236px); opacity: 0; }
+}
