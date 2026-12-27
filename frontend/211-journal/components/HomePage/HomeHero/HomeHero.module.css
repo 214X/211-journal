@@ -46,6 +46,7 @@
     line-height: 0.74;
     letter-spacing: -0.055em;
     white-space: nowrap;
+    cursor: default;   /* the normal arrow instead of the text cursor */
 }
 
 .title span,
