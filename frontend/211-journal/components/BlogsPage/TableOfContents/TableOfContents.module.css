@@ -1,0 +1,380 @@
+/* The headings of a post, always at hand. From 1150px up (where the navbar is a column on the left, see
+   Navbar.module.css) dashes on the right edge; below that a bar on top. */
+
+/* room above a heading when a link jumps to it: it must not end up under the bar (used in PostPage.module.css) */
+@media (max-width: 1149px) {
+    .contents ~ article {
+        --jump-room: 4.75rem;
+    }
+}
+
+.contents button {
+    border: 0;
+    background: none;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* -------------------------------------
+    WIDE: DASHES THAT TURN INTO THE HEADINGS
+    A dash and its heading are one piece (.name). Closed, that piece waits at the right edge and shows only the dash.
+    Open, it slides to its place in the list, and on the way the dash
+    grows to the size of the words, fading out while they fade in.
+------------------------------------- */
+.side {
+    --morph: 380ms cubic-bezier(0.3, 0, 0.1, 1);   /* everything that moves, moves together */
+
+    position: fixed;
+    z-index: 6;   /* above the page, below the menus and an open album */
+    inset: 0 0 0 auto;
+    display: grid;
+    align-content: center;
+    padding: 1rem 0 1rem 2.5rem;
+    pointer-events: none;
+}
+
+/* The page's own color behind the names, fading out to the left. It is seen only where the window is
+   too narrow for the names to fit next to the text. */
+.side::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, transparent, var(--background) 1.5rem);
+    opacity: 0;
+    transition: opacity 300ms;
+}
+
+/* always as wide as the open list, so nothing jumps when it opens */
+.rows {
+    /* as much as the window's height gives to each heading */
+    --row: min(15px, 60svh / var(--count));
+    --row-open: clamp(1.25rem, (100svh - 3rem) / var(--count), 2.1rem);
+
+    position: relative;
+    max-height: calc(100svh - 2rem);
+    padding-right: 1.75rem;
+}
+
+/* closed, only this strip along the dashes reacts to the mouse */
+.rows::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 5.5rem;
+    pointer-events: auto;
+}
+
+.row {
+    --indent: 1.25rem;
+    --dash: 18px;
+
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: var(--row);
+    padding: 0 0 0 var(--indent);
+    color: var(--foreground-muted);
+    transition: height var(--morph);
+}
+
+.row[data-section] {
+    --indent: 0px;
+    --dash: 32px;
+}
+
+.row[aria-current] {
+    --dash: 42px;
+}
+
+.name {
+    position: relative;
+    left: calc(100% - var(--dash));   /* the dash ends at the right edge */
+    /* grows with the row and with the window's width */
+    font-size: clamp(0.8rem, min(var(--row-open) * 0.56, 1.15vw), 1.1rem);
+    line-height: 1.4;
+    transition: left var(--morph), color 200ms;
+}
+
+.row[data-section] .name {
+    font-family: var(--font-display);
+    font-size: clamp(0.85rem, min(var(--row-open) * 0.62, 1.27vw), 1.2rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--foreground);
+}
+
+.dash {
+    position: absolute;
+    top: calc(50% - 1.5px);
+    left: 0;
+    width: var(--dash);
+    height: 3px;
+    border-radius: 3px;
+    background: var(--foreground-muted);
+    opacity: 0.45;
+    transition: width var(--morph), height var(--morph), top var(--morph), background-color 200ms, opacity 240ms 100ms;
+}
+
+.row[data-section] .dash {
+    opacity: 0.8;
+}
+
+.row[aria-current] .dash {
+    background: var(--accent-text);
+    opacity: 1;
+}
+
+/* only see-through while closed: screen readers read it, and the Tab key reaches its row */
+.text {
+    display: block;
+    max-width: 24rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 160ms;   /* closing: gone before the dash is short again */
+}
+
+/* ----- open: the mouse is on the rows, or the Tab key is -----
+   :focus-visible and not :focus-within: after a click with the mouse it closes when the mouse leaves */
+.side:has(.rows:hover, :focus-visible)::before {
+    opacity: 1;
+}
+
+.rows:is(:hover, :has(:focus-visible)) {
+    overflow: hidden auto;   /* a very long post on a low window */
+    scrollbar-width: none;
+    pointer-events: auto;
+}
+
+.rows:is(:hover, :has(:focus-visible)) .row {
+    height: var(--row-open);
+}
+
+.rows:is(:hover, :has(:focus-visible)) .name {
+    left: 0;
+}
+
+.rows:is(:hover, :has(:focus-visible)) .dash {
+    top: 15%;   /* the height of the letters, without the space around the line */
+    width: 100%;
+    height: 70%;
+    opacity: 0;
+    transition: width var(--morph), height var(--morph), top var(--morph), background-color 200ms, opacity 280ms ease-out;
+}
+
+.rows:is(:hover, :has(:focus-visible)) .text {
+    opacity: 1;
+    transition: opacity 260ms 120ms;
+}
+
+.row:is(:hover, [aria-current]) .name {
+    color: var(--accent-text);
+}
+
+.row:focus-visible,
+.toggle:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+    border-radius: 4px;
+}
+
+/* -------------------------------------
+    NARROW: THE BAR
+------------------------------------- */
+.bar {
+    --menu-text: #fbeeee;   /* on the red: the same two colors as MobileMenu.module.css */
+    --menu-red:  #ff9d93;
+
+    position: fixed;
+    z-index: 6;   /* below the round menu button and its menu (7) */
+    inset: 0 0 auto;
+    border-bottom: 1px solid var(--border);
+    background: var(--background);
+    transition: z-index 0s 350ms;   /* above the button until the curtain is up */
+}
+
+.bar[data-open] {
+    z-index: 8;   /* covers the round menu button too */
+    transition: none;
+}
+
+/* as wide as the post under it */
+.toggle,
+.list {
+    width: min(100% - var(--content-gutter) * 2, 44rem);
+    margin-inline: auto;
+}
+
+.toggle {
+    position: relative;
+    z-index: 1;   /* above the red */
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 3.25rem;
+    padding: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: color 300ms;
+}
+
+.bar[data-open] .toggle {
+    color: var(--menu-text);
+}
+
+.bar[data-open] .toggle:focus-visible {
+    outline-color: var(--menu-text);
+}
+
+.place {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* two lines: an arrow down that turns into a cross */
+.arrow {
+    position: relative;
+    flex: none;
+    width: 20px;
+    height: 20px;
+}
+
+.arrow span {
+    position: absolute;
+    top: 9px;
+    left: 1px;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 450ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+.arrow span:first-child { transform: translateX(-3px) rotate(45deg) scaleX(0.5); }
+.arrow span:last-child  { transform: translateX(3px) rotate(-45deg) scaleX(0.5); }
+
+.bar[data-open] .arrow span:first-child { transform: rotate(45deg); }
+.bar[data-open] .arrow span:last-child  { transform: rotate(-45deg); }
+
+/* how much of the post is behind the reader; its length is set in TableOfContents.tsx */
+.progress {
+    display: block;
+    height: 2px;
+    margin-bottom: -1px;   /* over the bar's own line */
+    background: var(--accent-text);
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+/* -------------------------------------
+    NARROW: THE LIST OVER THE WHOLE SCREEN
+    Red like the site's menu (MobileMenu.module.css), coming down from the bar like a curtain.
+------------------------------------- */
+/* only scaled: the graphics chip does that, so it stays smooth on a phone */
+.curtain {
+    position: fixed;
+    inset: 0;
+    background: var(--accent);
+    pointer-events: none;
+    transform: scaleY(0);
+    transform-origin: top;
+    visibility: hidden;
+    transition: transform 350ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 350ms;
+}
+
+.bar[data-open] .curtain {
+    transform: none;
+    visibility: visible;
+    transition: transform 450ms cubic-bezier(0.3, 0, 0.1, 1), visibility 0s;
+}
+
+.panel {
+    position: fixed;
+    inset: 3.25rem 0 0;   /* under the title and the cross */
+    overflow: hidden auto;
+    scrollbar-width: none;   /* it would push the list out of line with the title */
+    overscroll-behavior: contain;
+    color: var(--menu-text);
+
+    /* closing: the content fades before the curtain's edge reaches it */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 120ms, visibility 0s 120ms;
+}
+
+.bar[data-open] .panel {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 250ms 200ms, visibility 0s;
+}
+
+.list {
+    padding-block: 0.75rem 3rem;
+}
+
+.list button {
+    display: block;
+    width: 100%;
+    color: inherit;
+}
+
+.section + .section {
+    margin-top: 1rem;
+}
+
+.section > button {
+    padding: 0.35rem 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 7.5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+}
+
+.parts button {
+    padding: 0.45rem 0 0.45rem 1rem;
+    font-size: 1.05rem;
+    line-height: 1.3;
+}
+
+.section[data-reading] > button,
+.parts button[aria-current] {
+    color: var(--menu-red);
+}
+
+.parts button[aria-current] {
+    font-weight: 600;
+}
+
+.list button:focus-visible {
+    outline: 2px solid var(--menu-text);
+    outline-offset: -2px;
+    border-radius: 4px;
+}
+
+/* ----- which one shows ----- */
+@media (max-width: 1149px) {
+    .side {
+        display: none;
+    }
+}
+
+@media (min-width: 1150px) {
+    .bar {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .side *,
+    .side::before,
+    .bar,
+    .bar * {
+        transition: none !important;
+    }
+}

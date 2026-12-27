@@ -3,6 +3,7 @@ import { getContent } from "@/i18n/getContent";
 import { Link } from "@/i18n/navigation";
 import { formatDate } from "../../GalleryPage/formatDate";
 import type { Post, PostProps } from "../types";
+import TableOfContents from "../TableOfContents/TableOfContents";
 
 import blogsPageContent from "../blogsPageContent.json";
 import styles from "./PostPage.module.css";
@@ -11,9 +12,18 @@ import styles from "./PostPage.module.css";
 
 type Children = { children: ReactNode };
 
-/** The page's width and spacing. */
-export function PostPage({ children }: Children) {
-    return <article className={styles.postPage}>{children}</article>;
+const ARTICLE_ID = "post";
+
+/** The page's width and spacing. A long post can ask for a table of contents that follows the reader:
+    <PostPage tableOfContents>. It lists the post's Headings and SubHeadings by itself. */
+export function PostPage({ tableOfContents = false, children }: Children & { tableOfContents?: boolean }) {
+    return (
+        <>
+            {/* outside the article: that is a size container, which can hold on to fixed elements */}
+            {tableOfContents && <TableOfContents articleId={ARTICLE_ID} />}
+            <article id={ARTICLE_ID} className={styles.postPage}>{children}</article>
+        </>
+    );
 }
 
 /** The way back to the list, the big title and the date. */
@@ -44,17 +54,17 @@ export function SubHeading({ children }: Children) {
     return <h3 className={styles.subHeading}>{children}</h3>;
 }
 
-/** One big red line. */
+/** One red line. */
 export function Highlight({ children }: Children) {
     return <p className={styles.highlight}>{children}</p>;
 }
 
-/** The one sentence to remember from a section, big, red and centered. */
+/** The one sentence to remember from a section, red and centered. */
 export function KeySentence({ children }: Children) {
     return <p className={styles.keySentence}>{children}</p>;
 }
 
-/** A centered list of big red words in the font of code. A word with a section jumps to the heading with that id. */
+/** A centered list of red words in the font of code. A word with a section jumps to the heading with that id. */
 export function CodeWords({ words }: { words: { word: string; section?: string }[] }) {
     return (
         <ul className={styles.codeWords}>

@@ -53,7 +53,7 @@ function FourPrinciplesOfOop({ locale }: PostProps) {
     const show = getShowCode(locale);
 
     return (
-        <PostPage>
+        <PostPage tableOfContents>
             <PostHeader post={fourPrinciplesOfOop} locale={locale} />
             <PostBody>
                 {locale === "tr" ? (
