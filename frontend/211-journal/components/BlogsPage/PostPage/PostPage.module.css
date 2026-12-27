@@ -1,14 +1,17 @@
-/* One post: a big title over a line, and under it a column of reading text on the right. */
+/* One post: a single centered column. The title, the text, the drawings and the code share the same left edge.
+   Sizes grow from the reading text by about 1.2 a step: text, subheading, red lines, heading. The title stands above them. */
 
 .postPage {
+    --measure: 44rem;   /* a little wider than the site's reading width; the paragraphs follow it too (globals.css, section 5) */
+
     container-type: inline-size;   /* the title is sized by the page's own width */
-    width: min(100% - var(--content-gutter) * 2, var(--content-width));
+    width: min(100% - var(--content-gutter) * 2, var(--measure));
     margin-inline: auto;
     padding-block: 4rem 2rem;
 }
 
 .header {
-    padding-bottom: 2.25rem;
+    padding-bottom: 1.75rem;
     border-bottom: 1px solid var(--border);
 }
 
@@ -29,12 +32,12 @@
 }
 
 .title {
-    margin-block: 1.5rem 1.75rem;
+    margin-block: 1.25rem;
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 9.5cqw, 6rem);
+    font-size: clamp(2.25rem, 8.5cqw, 3.35rem);   /* at most the size of a title in the list of posts */
     font-weight: 700;
-    line-height: 0.98;
-    letter-spacing: -0.055em;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
     text-wrap: balance;
 }
 
@@ -46,15 +49,9 @@
 
 /* ----- the text ----- */
 .body {
-    margin-left: max(0px, (100% - var(--measure)) / 2);   /* starts in from the title, runs to the right edge; no indent on narrow screens */
-    padding-top: 3rem;
+    padding-top: 2.5rem;
     font-size: var(--text-body);
     line-height: 1.65;
-}
-
-/* paragraphs fill the column, past the site-wide line length (globals.css, section 5) */
-.body p {
-    max-inline-size: none;
 }
 
 .body > * + * {
@@ -63,7 +60,7 @@
 
 .heading {
     font-family: var(--font-display);
-    font-size: clamp(1.75rem, 5cqw, 2.1rem);
+    font-size: clamp(1.75rem, 5cqw, 2rem);
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.03em;
@@ -71,13 +68,18 @@
 
 .body > * + .heading {
     margin-top: 3.25rem;
-    scroll-margin-top: 2rem;   /* room above it when a link jumps here */
+}
+
+/* room above a heading when a link jumps to it; more under the bar of a table of contents (TableOfContents.module.css) */
+.heading,
+.subHeading {
+    scroll-margin-top: var(--jump-room, 2rem);
 }
 
 /* a part of a section */
 .subHeading {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 3.4cqw, 1.4rem);
+    font-size: clamp(1.25rem, 3.5cqw, 1.38rem);
     font-weight: 700;
     line-height: 1.3;
     letter-spacing: -0.02em;
@@ -92,42 +94,42 @@
     margin-top: 0.6rem;
 }
 
-/* one big red line */
+/* one red line */
 .highlight {
-    margin-block: 2.25rem;
+    margin-block: 2rem;
     font-family: var(--font-display);
-    font-size: clamp(2rem, 6cqw, 3rem);
+    font-size: clamp(1.4rem, 4.2cqw, 1.65rem);
     font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.045em;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
     color: var(--accent-text);
     text-wrap: balance;
 }
 
 /* the one sentence to remember from a section */
 .keySentence {
-    margin-block: 2.25rem;
+    margin-block: 2rem;
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 4.6cqw, 2.1rem);
+    font-size: clamp(1.4rem, 4.2cqw, 1.65rem);
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.03em;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
     text-align: center;
     text-wrap: balance;
     color: var(--accent-text);
 }
 
-/* a centered list of big red words in the font of code */
+/* a centered list of red words in the font of code */
 .codeWords {
     display: grid;
-    gap: 0.75rem;
-    margin-block: 2.25rem;
+    gap: 0.5rem;
+    margin-block: 2rem;
     text-align: center;
     font-family: var(--font-mono);
-    font-size: clamp(1.52rem, 4.8cqw, 2.2rem);
+    font-size: clamp(1.4rem, 4.2cqw, 1.65rem);
     font-weight: 600;
-    line-height: 1.2;
-    letter-spacing: -0.04em;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
     color: var(--accent-text);
 }
 
@@ -181,7 +183,7 @@
 /* the name of the next section, in the font of the heading it announces */
 .nextSection {
     font-family: var(--font-display);
-    font-size: 1.25em;
+    font-size: 1.2em;
     font-weight: 700;
     line-height: 1;   /* the bigger word does not push the lines apart */
     letter-spacing: -0.03em;
