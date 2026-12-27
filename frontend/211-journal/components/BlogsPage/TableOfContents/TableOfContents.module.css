@@ -29,7 +29,7 @@
     inset: 0 0 0 auto;
     display: grid;
     align-content: center;
-    padding: 1rem 0 1rem 2.5rem;
+    padding: 1rem 0 1rem 1.25rem;
     pointer-events: none;
 }
 
@@ -52,7 +52,7 @@
 
     position: relative;
     max-height: calc(100svh - 2rem);
-    padding-right: 1.75rem;
+    padding: 0 1.75rem 0 1.25rem;   /* on the left the arrow has its place: what sticks out of the open list is cut off */
 }
 
 /* closed, only this strip along the dashes reacts to the mouse */
@@ -125,6 +125,24 @@
     opacity: 1;
 }
 
+/* the red arrow left of the heading being read, only in the open list */
+.name::before {
+    --triangle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M1 1l8 5-8 5z' stroke='%23000' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+    content: "";
+    position: absolute;
+    top: calc(50% - 0.36em);
+    right: calc(100% + 0.45em);
+    width: 0.6em;
+    height: 0.72em;
+    background: var(--accent-text);
+    -webkit-mask: var(--triangle) center / contain no-repeat;
+    mask: var(--triangle) center / contain no-repeat;
+    opacity: 0;
+    translate: -0.5em 0;
+    transition: opacity 160ms, translate var(--morph);
+}
+
 /* only see-through while closed: screen readers read it, and the Tab key reaches its row */
 .text {
     display: block;
@@ -167,6 +185,12 @@
 .rows:is(:hover, :has(:focus-visible)) .text {
     opacity: 1;
     transition: opacity 260ms 120ms;
+}
+
+.rows:is(:hover, :has(:focus-visible)) .row[aria-current] .name::before {
+    opacity: 1;
+    translate: 0;
+    transition: opacity 260ms 120ms, translate var(--morph);
 }
 
 .row:is(:hover, [aria-current]) .name {
@@ -373,6 +397,7 @@
 @media (prefers-reduced-motion: reduce) {
     .side *,
     .side::before,
+    .name::before,
     .bar,
     .bar * {
         transition: none !important;
